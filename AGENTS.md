@@ -76,7 +76,7 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
 - Keep skills short and tool-neutral, and let the rules of the target repository go first. The `description` says what the skill
   does and when to use it, because the agent selects a skill by it.
 - When the process in `docs/contributors/process.md` changes, check whether the skill `work-on-issue` must change too.
-- The skill `setup-repository` holds copies of the workflows, the issue form and the pull request template in `.github/`. Change both;
+- The skill `setup-issue-workflow` holds copies of the workflows, the issue form and the pull request template in `.github/`. Change both;
   a test compares them.
 - Add every plugin to the table in the README, and run `claude plugin validate <path> --strict` on the root and on the plugin.
 

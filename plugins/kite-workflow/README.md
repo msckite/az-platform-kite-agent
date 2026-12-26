@@ -1,7 +1,7 @@
 # MSCKite™ Workflow
 
 `kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request, and
-sets up a repository and its labels for that.
+sets up the issue workflow and the labels in a repository.
 **AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.
 
 ## Install
@@ -24,12 +24,12 @@ claude plugin install kite-workflow@msckite
 
 This installs it for all your repositories. Add `--scope local` for this repository only. Start a new Claude Code session afterwards.
 
-## Set up a repository
+## Set up the issue workflow
 
-Do this once for every repository, also for a new one. Ask Claude to set it up or type:
+Do this once for every repository, also for a new one. Ask Claude to set up the issue workflow or type:
 
 ```text
-/kite-workflow:setup-repository
+/kite-workflow:setup-issue-workflow
 ```
 
 1. Claude shows what is missing, and opens a pull request with the files after your approval. You need to be an administrator of
@@ -59,7 +59,7 @@ Ask Claude to work on an issue, or start the skill yourself:
 | Skill&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
 | ----- | ------------ |
 | `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
-| `setup-repository` | Adds the missing files through a pull request and offers the settings that the workflow needs, after your approval. Needs PowerShell 7.2 or later. |
+| `setup-issue-workflow` | Adds the missing files through a pull request and offers the settings that the workflow needs, after your approval. Needs PowerShell 7.2 or later. |
 | `sync-labels` | Compares the issue labels of your repository with a label file, shows what would change and syncs them after your approval. Needs [PowerShell 7.2](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) or later. |
 
 To sync the labels, ask Claude to do it or type:
@@ -83,7 +83,7 @@ It uses a [default label set](./skills/sync-labels/assets/github-labels.jsonc). 
 The rules in your repository's `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` go before the rules of this plugin.
 
 > [!IMPORTANT]
-> The plugin gives instructions to the agent. It does not enforce them. Ask Claude to set up the repository with merge protection, or
+> The plugin gives instructions to the agent. It does not enforce them. Ask Claude to set up the issue workflow with merge protection, or
 > protect your default branch with your own
 > [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
 > that requires a pull request and an approval.

@@ -308,7 +308,7 @@ function Format-LabelPlan {
         "Look-alikes: '$($item.Name)' in the label file and '$($item.Lookalikes -join "', '")' in the repository. A rename is not possible, so the look-alikes are kept."
     }
     if ($Plan.Skipped.Count -gt 0) {
-        "Skipped: $($Plan.Skipped.Count) status labels, because the repository has no $script:StatusWorkflow that keeps them up to date. The skill setup-repository can add it."
+        "Skipped: $($Plan.Skipped.Count) status labels, because the repository has no $script:StatusWorkflow that keeps them up to date. The skill setup-issue-workflow can add it."
     }
     if ($Plan.Offered.Count -gt 0) {
         "Can be deleted, GitHub defaults that nothing uses: $($Plan.Offered.Name -join ' | ')"

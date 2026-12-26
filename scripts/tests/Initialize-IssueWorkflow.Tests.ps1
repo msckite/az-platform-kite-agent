@@ -2,7 +2,7 @@
 
 BeforeAll {
     $script:root = [IO.Path]::Combine($PSScriptRoot, '..', '..')
-    . ([IO.Path]::Combine($root, 'plugins', 'kite-workflow', 'skills', 'setup-repository', 'scripts', 'Initialize-Repository.ps1'))
+    . ([IO.Path]::Combine($root, 'plugins', 'kite-workflow', 'skills', 'setup-issue-workflow', 'scripts', 'Initialize-IssueWorkflow.ps1'))
 
     function Get-TestState {
         param([string[]]$Files = @('README.md'), [hashtable]$Change = @{})
@@ -86,12 +86,12 @@ Describe 'Get-SetupPlan' {
     }
 }
 
-Describe 'Invoke-RepositorySetup' {
+Describe 'Invoke-IssueWorkflowSetup' {
     BeforeAll {
         function Get-PreviewCode {
             param([string]$Part, [switch]$WithProtection)
 
-            $line = Invoke-RepositorySetup -Repository 'o/r' -WithProtection:$WithProtection | Where-Object { $_ -like "*Approval code for ${Part}: *" }
+            $line = Invoke-IssueWorkflowSetup -Repository 'o/r' -WithProtection:$WithProtection | Where-Object { $_ -like "*Approval code for ${Part}: *" }
             $line -replace '.*: '
         }
     }
@@ -112,7 +112,7 @@ Describe 'Invoke-RepositorySetup' {
     }
 
     It 'changes nothing without a code' {
-        $text = Invoke-RepositorySetup -Repository 'o/r'
+        $text = Invoke-IssueWorkflowSetup -Repository 'o/r'
         $text | Should -Contain 'Files to add: 3'
         $text | Select-Object -Last 1 | Should -Be 'Nothing was changed.'
         $calls.Count | Should -Be 0
@@ -124,24 +124,24 @@ Describe 'Invoke-RepositorySetup' {
         @{ Case = 'a code without a part'; Parameters = @{ ApprovalCode = '00000000' } }
         @{ Case = 'a part that is not offered'; Parameters = @{ Part = 'Protection'; ApprovalCode = '00000000' } }
     ) {
-        { Invoke-RepositorySetup -Repository 'o/r' @Parameters } | Should -Throw '*Nothing was changed*'
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' @Parameters } | Should -Throw '*Nothing was changed*'
         $calls.Count | Should -Be 0
     }
 
     It 'refuses the code of another part or of another set of files' {
-        { Invoke-RepositorySetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode BranchDeletion) } | Should -Throw '*does not match*'
-        { Invoke-RepositorySetup -Repository 'o/r' -WithProtection -Part Files -ApprovalCode (Get-PreviewCode Files) } | Should -Throw '*does not match*'
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode BranchDeletion) } | Should -Throw '*does not match*'
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' -WithProtection -Part Files -ApprovalCode (Get-PreviewCode Files) } | Should -Throw '*does not match*'
         $calls.Count | Should -Be 0
     }
 
     It 'refuses the code when a file appeared after the preview' {
         $code = Get-PreviewCode Files
         $state.Files = '.github/pull_request_template.md'
-        { Invoke-RepositorySetup -Repository 'o/r' -Part Files -ApprovalCode $code } | Should -Throw '*does not match*'
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Files -ApprovalCode $code } | Should -Throw '*does not match*'
     }
 
     It 'opens one pull request with the exact files' {
-        Invoke-RepositorySetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode Files) | Should -Be 'Opened: https://example.com/1'
+        Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode Files) | Should -Be 'Opened: https://example.com/1'
         $calls | Should -Be 'POST repos/o/r/git/refs', 'COMMIT', 'POST repos/o/r/pulls'
         $commit.expectedHeadOid | Should -Be 'abc'
         $commit.fileChanges.additions.Count | Should -Be 3
@@ -151,7 +151,7 @@ Describe 'Invoke-RepositorySetup' {
 
     It 'starts an empty repository with a README' {
         $script:state = Get-TestState -Files @() -Change @{ Head = $null; DefaultBranch = $null }
-        $result = Invoke-RepositorySetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode Files)
+        $result = Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode Files)
         $result[0] | Should -Be 'Created: README.md on main'
         $calls[0] | Should -Be 'PUT repos/o/r/contents/README.md'
         $commit.expectedHeadOid | Should -Be 'first'
@@ -160,18 +160,18 @@ Describe 'Invoke-RepositorySetup' {
     It 'removes its branch when the commit fails, and explains a missing scope' {
         $code = Get-PreviewCode Files
         Mock Invoke-GraphQl { throw 'refusing without `workflow` scope' }
-        { Invoke-RepositorySetup -Repository 'o/r' -Part Files -ApprovalCode $code } | Should -Throw '*removed again*gh auth refresh*'
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Files -ApprovalCode $code } | Should -Throw '*removed again*gh auth refresh*'
         $calls[-1] | Should -Be 'DELETE repos/o/r/git/refs/heads/agent/setup-kite-workflow'
     }
 
     It 'turns on only the branch deletion' {
-        Invoke-RepositorySetup -Repository 'o/r' -Part BranchDeletion -ApprovalCode (Get-PreviewCode BranchDeletion) | Should -BeLike 'Verified*'
+        Invoke-IssueWorkflowSetup -Repository 'o/r' -Part BranchDeletion -ApprovalCode (Get-PreviewCode BranchDeletion) | Should -BeLike 'Verified*'
         $calls | Should -Be 'PATCH repos/o/r'
     }
 
     It 'adds both rulesets' {
         $state.Files = '.github/workflows/human-approval.yaml'
-        $null = Invoke-RepositorySetup -Repository 'o/r' -Part Protection -ApprovalCode (Get-PreviewCode Protection)
+        $null = Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Protection -ApprovalCode (Get-PreviewCode Protection)
         $calls | Should -Be 'POST repos/o/r/rulesets', 'POST repos/o/r/rulesets'
     }
 
@@ -179,6 +179,6 @@ Describe 'Invoke-RepositorySetup' {
         $script:state = Get-TestState -Files '.github/workflows/issue-status-labels.yml', '.github/workflows/human-approval.yaml', '.github/ISSUE_TEMPLATE/01-agent-task.yml', '.github/pull_request_template.md' -Change @{
             DeletesBranches = $true; Rulesets = 'protect-default-branch', 'protect-non-agent-branches'
         }
-        Invoke-RepositorySetup -Repository 'o/r' | Select-Object -Last 1 | Should -Be 'Nothing to set up now.'
+        Invoke-IssueWorkflowSetup -Repository 'o/r' | Select-Object -Last 1 | Should -Be 'Nothing to set up now.'
     }
 }

@@ -57,7 +57,7 @@ reverse or visible to others.
    ```
 
 3. Move the issue to In progress. If the repository has `.github/workflows/issue-status-labels.yml`, the push does that. Without
-   it, set the status yourself, and tell the user once that the skill `setup-repository` can add the workflow:
+   it, set the status yourself, and tell the user once that the skill `setup-issue-workflow` can add the workflow:
 
    ```bash
    gh api -X PATCH "repos/{owner}/{repo}/issues/<number>" -f status="In progress"

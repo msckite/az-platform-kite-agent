@@ -1,16 +1,16 @@
 ---
-name: setup-repository
-description: Prepares a GitHub repository for the issue workflow by adding the missing status workflow, issue form and pull request template through a pull request, only after the user approves. Can also turn on branch deletion and merge protection. Use when the user asks to set up, prepare or initialize a repository for this workflow, or asks why issue statuses or status labels do not work. Never start it as part of other work.
+name: setup-issue-workflow
+description: Sets up the issue workflow in a GitHub repository by adding the missing status workflow, issue form and pull request template through a pull request, only after the user approves. Can also turn on branch deletion and merge protection. Use when the user asks to set up, add or enable the issue workflow, issue statuses or status labels in a repository, or asks why issue statuses or status labels do not work. Not for creating a repository or setting up anything else in it. Never start it as part of other work.
 ---
 
-# Set up a repository
+# Set up the issue workflow
 
 This changes files and settings that everyone in the repository sees. So always compare first, show the result, and change only
 the parts the user approves after seeing it.
 
 The rules of the repository come first. Read its `AGENTS.md`, `CLAUDE.md` and `CONTRIBUTING.md` before you start.
 
-The script [scripts/Initialize-Repository.ps1](scripts/Initialize-Repository.ps1) needs PowerShell 7.2 or later (`pwsh`) and the
+The script [scripts/Initialize-IssueWorkflow.ps1](scripts/Initialize-IssueWorkflow.ps1) needs PowerShell 7.2 or later (`pwsh`) and the
 GitHub CLI (`gh`), signed in as an administrator of the repository. A GitHub App for agents usually may not add workflows or
 change settings. If something is missing, tell the user and stop. Do not make the changes by hand instead.
 
@@ -19,7 +19,7 @@ change settings. If something is missing, tell the user and stop. Do not make th
 Run it from the folder of the repository. This changes nothing:
 
 ```bash
-pwsh -NoProfile -File "<skill folder>/scripts/Initialize-Repository.ps1"
+pwsh -NoProfile -File "<skill folder>/scripts/Initialize-IssueWorkflow.ps1"
 ```
 
 Add `-Repository <owner>/<name>` when the user names another repository. Add `-WithProtection` when the user wants merge
@@ -44,7 +44,7 @@ Show the user the name of the repository, any warnings, and what the preview say
 Run the same command for each approved part, with the code of that part:
 
 ```bash
-pwsh -NoProfile -File "<skill folder>/scripts/Initialize-Repository.ps1" -Part <part> -ApprovalCode <code>
+pwsh -NoProfile -File "<skill folder>/scripts/Initialize-IssueWorkflow.ps1" -Part <part> -ApprovalCode <code>
 ```
 
 If the code no longer matches, something changed. Nothing was done: go back to step 1 and ask again. Never use a code from a

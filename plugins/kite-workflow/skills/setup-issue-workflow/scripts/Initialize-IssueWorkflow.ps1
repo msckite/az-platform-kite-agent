@@ -1,7 +1,7 @@
 #Requires -Version 7.2
 <#
 .SYNOPSIS
-    Prepares a GitHub repository for the issue workflow, after approval.
+    Sets up the issue workflow in a GitHub repository, after approval.
 
 .DESCRIPTION
     Without -ApprovalCode the script only reads. It prints a preview of what is missing, with one code for each part. With -Part
@@ -309,7 +309,7 @@ function Invoke-FileSetup {
     "Opened: $($pull.html_url)"
 }
 
-function Invoke-RepositorySetup {
+function Invoke-IssueWorkflowSetup {
     [CmdletBinding()]
     param(
         [string]$Repository,
@@ -359,5 +359,5 @@ function Invoke-RepositorySetup {
 
 # Dot-sourcing only defines the functions.
 if ($MyInvocation.InvocationName -ne '.') {
-    Invoke-RepositorySetup -Repository $Repository -WithProtection:$WithProtection -Part $Part -ApprovalCode $ApprovalCode
+    Invoke-IssueWorkflowSetup -Repository $Repository -WithProtection:$WithProtection -Part $Part -ApprovalCode $ApprovalCode
 }

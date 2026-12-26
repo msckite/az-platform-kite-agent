@@ -9,6 +9,11 @@
       "name": "kite-workflow",
       "source": "./plugins/kite-workflow",
       "description": "Work on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue, and sync the issue labels"
+    },
+    {
+      "name": "kite-agent",
+      "source": "./plugins/kite-agent",
+      "description": "Start an Azure platform project with the MSCKite.Azure.Platform PowerShell module, from the first checks to a config and a preview"
     }
   ]
 }

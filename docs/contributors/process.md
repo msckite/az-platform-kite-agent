@@ -123,6 +123,9 @@ rename it on GitHub first (`gh label edit "<old name>" --name "<new name>"`), so
 | | Started by hand | Syncs the label of every issue. |
 | [human-approval.yaml](../../.github/workflows/human-approval.yaml) | Review submitted or dismissed | Sets the commit status `human-approval`: `success` only with an approval of a human with write access on the latest commit. Until then the merge is blocked. The ruleset requires it, see [rulesets.md](./rulesets.md). |
 
+In another repository, the skill `setup-repository` of the plugin [`kite-workflow`](../../plugins/kite-workflow/README.md) adds these
+workflows, the issue form and the pull request template after your approval.
+
 GitHub does not guarantee that every status change starts the workflow. If a label is out of date, sync all issues:
 
 ```powershell

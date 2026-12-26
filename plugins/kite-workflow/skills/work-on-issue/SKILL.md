@@ -18,6 +18,7 @@ This skill uses `git` and the GitHub CLI (`gh`). If `gh auth status` fails, ask 
 
 | Situation | Go to |
 | --------- | ----- |
+| There is no issue yet | Use the skill `create-issue` first |
 | No branch exists for the issue | [1. Check the approval](#1-check-the-approval) |
 | A branch exists, no pull request | Check the approval, read the issue comments and the commits, then continue at step 3 |
 | The pull request is open | Handle the review comments, then repeat step 4 and push |

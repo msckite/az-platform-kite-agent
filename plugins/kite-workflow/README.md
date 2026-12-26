@@ -1,7 +1,7 @@
 # MSCKite™ Workflow
 
-`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request, and
-sets up the issue workflow and the labels in a repository.
+`kite-workflow` is a Claude Code plugin that lets an agent write a GitHub issue with you and work on it from approval to merged
+pull request. It also sets up the issue workflow and the labels in a repository.
 **AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.
 
 ## Install
@@ -50,14 +50,21 @@ accept a direct push.
 
 ## Use
 
-Ask Claude to work on an issue, or start the skill yourself:
+Tell Claude what you need and ask for an issue, or start the skill yourself:
+
+```text
+/kite-workflow:create-issue Show the version number in the footer
+```
+
+Approve the issue, for example with the label `approved :+1:`. Then ask Claude to work on it, or type:
 
 ```text
 /kite-workflow:work-on-issue 12
 ```
 
-| Skill&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
+| Skill | What it does |
 | ----- | ------------ |
+| `create-issue` | Researches what you need, proposes a plan and creates the issue after you agree. It follows the issue form of your repository. |
 | `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
 | `setup-issue-workflow` | Adds the missing files through a pull request and offers the settings that the workflow needs, after your approval. Needs PowerShell 7.2 or later. |
 | `sync-labels` | Compares the issue labels of your repository with a label file, shows what would change and syncs them after your approval. Needs [PowerShell 7.2](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) or later. |
@@ -73,6 +80,7 @@ It uses a [default label set](./skills/sync-labels/assets/github-labels.jsonc). 
 
 ## What you decide
 
+- **The plan.** The agent creates an issue only after you agree with the plan.
 - **The start.** The agent only starts when the issue has your approval label, such as `approved`. Without such a label in the
   repository, it asks you for a go in the chat.
 - **The setup.** The agent shows what is missing first and applies only the parts you approve.

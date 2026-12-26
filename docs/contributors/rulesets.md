@@ -37,6 +37,9 @@ The definitions are in [templates/github/rulesets](../../templates/github/rulese
   (except an admin who deliberately uses the bypass).
 - It is a commit status, not the result of the workflow job: a commit status keeps one state per commit, so a failure from before
   the approval cannot keep blocking the pull request (a failed check run with the same name did, see issue #18).
+- The status is set when a review is submitted or dismissed. Before the first review, and after every new commit, it is missing and
+  GitHub shows the check as expected. That blocks the merge as well.
+- Pull requests from forks probably need the admin bypass: their workflow token is read-only, so it cannot set the status.
 - Limits: anything with a token that may write commit statuses could fake it (the App has no such permission), and for review
   events the workflow runs from the merge commit of the pull request, so a pull request could change it. A human merges every
   pull request and sees that diff.

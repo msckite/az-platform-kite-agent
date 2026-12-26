@@ -82,15 +82,18 @@ Describe 'Get-AgentToken' {
 }
 
 Describe 'Start-Agent.ps1' {
+    # Tests also run in a session that has a token. Compare it as true or false, so that a failing test never prints it.
+    BeforeAll { $script:tokenBefore = $env:GH_TOKEN }
+
     It 'shows the steps with -WhatIf and creates no token' {
         $output = & ([IO.Path]::Combine($PSScriptRoot, '..', 'Start-Agent.ps1')) -ClientId 'Iv1.test' -WhatIf 6>&1 | Out-String
         $output | Should -Match 'Get an installation token'
-        $env:GH_TOKEN | Should -BeNullOrEmpty
+        ($env:GH_TOKEN -ceq $tokenBefore) | Should -BeTrue
     }
 
     It 'stops with a clear message when ClaudePath does not exist' {
         $script = [IO.Path]::Combine($PSScriptRoot, '..', 'Start-Agent.ps1')
         { & $script -ClientId 'Iv1.test' -ClaudePath 'C:\does-not-exist\claude.exe' } | Should -Throw '*does not exist*'
-        $env:GH_TOKEN | Should -BeNullOrEmpty
+        ($env:GH_TOKEN -ceq $tokenBefore) | Should -BeTrue
     }
 }

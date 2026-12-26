@@ -10,11 +10,13 @@ This is the default way of working in this repository. It also serves as the sta
 
 - [Lifecycle](#lifecycle)
 - [The two human gates](#the-two-human-gates)
-- [Label keys](#label-keys)
+- [Issue status](#issue-status)
+- [Labels](#labels)
 - [Automation](#automation)
 - [After a merge](#after-a-merge)
 - [The issue is the source of truth](#the-issue-is-the-source-of-truth)
 - [Branches, commits and pull requests](#branches-commits-and-pull-requests)
+- [Request the review](#request-the-review)
 - [Sync the labels](#sync-the-labels)
 - [Smoke tests](#smoke-tests)
 
@@ -25,12 +27,12 @@ flowchart LR
     A["Human asks"] --> B["Agent researches<br/>and proposes a plan"]
     B --> C{"Human approves<br/>the plan?"}
     C -- "adjust" --> B
-    C -- "yes" --> D["Agent creates the issue<br/><code>plan-proposed</code>"]
+    C -- "yes" --> D["Agent creates the issue<br/>Backlog"]
     D --> E{"Gate 1:<br/>human sets <code>approved</code>"}
-    E --> F["Agent works on<br/><code>agent/&lt;n&gt;-&lt;slug&gt;</code><br/><code>in-progress</code>"]
-    F --> G["Agent opens PR<br/>with smoke test<br/><code>in-pr</code>"]
+    E --> F["Agent pushes the empty branch<br/>and works on it<br/><code>agent/&lt;n&gt;-&lt;slug&gt;</code><br/>In progress"]
+    F --> G["Agent opens PR<br/>with smoke test<br/>In review"]
     G --> H{"Gate 2:<br/>human reviews<br/>and squash-merges"}
-    H --> I["<code>completed</code>"]
+    H --> I["Done"]
 ```
 
 | Step | Who | What happens |
@@ -38,65 +40,80 @@ flowchart LR
 | 1 | Human | Asks a question or states a need in chat. |
 | 2 | Agent | Researches and proposes a plan in chat. Open questions and suggestions are part of the proposal. |
 | 3 | Human | Reviews the plan. The agent adjusts it until it is approved. |
-| 4 | Agent | Creates a GitHub issue from the issue form with the approved plan and the label key `plan-proposed`. |
-| 5 | Human | **Gate 1.** Sets `approved` on the issue, manually or by asking the agent to do it in the current chat. |
-| 6 | Agent | Proposes a branch, does the work, sets `in-progress` and reports back. |
-| 7 | Agent | Offers a smoke test script, opens a pull request that closes the issue and sets `in-pr`. |
-| 8 | Human | **Gate 2.** Reviews the pull request and squash-merges it. The issue gets `completed`. |
+| 4 | Agent | Creates a GitHub issue from the issue form with the approved plan. It starts in Backlog. |
+| 5 | Human | **Gate 1.** Sets the label `approved :+1:`, manually or by asking the agent to do it in the current chat. |
+| 6 | Agent | Creates the branch and pushes it right away, still empty. That moves the issue to In progress. Then does the work and reports back. |
+| 7 | Agent | Offers a smoke test script, opens a pull request that closes the issue and requests the review. The issue moves to In review. |
+| 8 | Human | **Gate 2.** Reviews the pull request and squash-merges it. The issue moves to Done. |
 
 ## The two human gates
 
-- **Gate 1, plan approval.** No work starts without `approved`. An agent never sets `approved` on its own initiative.
-  It sets it only when a human asks for that in the current chat.
+- **Gate 1, plan approval.** No work starts without the label `approved :+1:`. An agent never sets it on its own initiative,
+  only when a human asks for that in the current chat. This is an agreement: GitHub does not enforce it. The label stays on the
+  issue, so the approval remains visible.
 - **Gate 2, merge.** The agent cannot merge. The ruleset requires a pull request with one human approval, and pull
   requests are squash-merged only. See [rulesets.md](./rulesets.md).
 
-## Label keys
+Between the gates the agent works on its own: it commits, pushes to its branch, comments on the issue and opens the pull request
+without asking again. It asks when the work goes beyond the approved plan.
 
-Agents and workflows act on the stable `key` of a label, never on its title. Consumers can therefore rename labels freely.
-The default set is [templates/github/other/github-labels.jsonc](../../templates/github/other/github-labels.jsonc).
+## Issue status
 
-| Key | Meaning | Set by |
-| --- | ------- | ------ |
-| `needs-triage` | New item, not yet looked at. | Issue form |
-| `plan-proposed` | The agent proposed a plan that waits for review. | Agent |
-| `approved` | A human approved the plan; work may start. | **Human only** |
-| `todo` | Approved work that has not started. | Workflow |
-| `in-progress` | Work has started on a branch. | Agent or workflow |
-| `in-pr` | A pull request is open for the issue. | Agent or workflow |
-| `completed` | The pull request was merged. | Workflow |
-| `on-hold` | Paused until further notice. | Human |
-| `long-term` | Will take a longer time. | Human |
+The [GitHub issue status](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)
+is the source of truth for progress. It is in public preview, so GitHub may change it. A workflow mirrors the status in one
+`status:` label, because the issue list can be filtered by label. To move an issue, change its status, never the label: a label
+set by hand is overwritten at the next status change.
 
-The remaining keys (`bug`, `chore`, `documentation`, `enhancement`, `question` and so on) classify the work.
+| Status | Meaning | Moved by |
+| ------ | ------- | -------- |
+| Backlog | Not yet planned. | GitHub, when an issue is opened or reopened |
+| Todo | Planned, not yet started. Optional: an approved issue can go straight to In progress. | Human. GitHub, when a person is assigned to an issue in Backlog |
+| In progress | Work has started on a branch. | Workflow, when a branch such as `agent/1-process-docs` is pushed for the first time. GitHub, when the pull request is a draft or is closed without a merge |
+| In review | A pull request is ready for review. | GitHub, when a pull request that closes the issue is ready |
+| Done | The pull request was merged. | GitHub, when the issue is closed as completed |
+| Not planned | The work will not be done. | GitHub, when the issue is closed as not planned |
+| Duplicate | Another issue covers it. | GitHub, when the issue is closed as a duplicate |
 
-> [!NOTE]
-> The `Set-GitHubLabels` command of the `MSCKite.Azure.Platform` module identifies labels by `name`. Renaming a label in your
-> label file therefore creates the new label and removes the old one, and issues lose the old association. Always run it with
-> `-WhatIf` first. Matching by `key` in the module is a planned follow-up in `az-platform-kite`.
+A human moves an issue in the web UI, or asks the agent to run:
+
+```powershell
+gh api -X PATCH repos/<owner>/<repo>/issues/<number> -f status=Todo
+```
+
+The status says where the work is, not whether it may start: that is the label `approved :+1:`.
+
+## Labels
+
+The default set is [templates/github/other/github-labels.jsonc](../../templates/github/other/github-labels.jsonc). A label is
+identified by its name. Besides the `status:` labels there are labels that classify the work (`bug`, `chore`, `documentation`,
+`enhancement`, `question`) and labels with extra information:
+
+| Label | Meaning | Set by |
+| ----- | ------- | ------ |
+| `approved :+1:` | A human approved the plan; work may start. | **Human only** |
+| `needs input :speech_balloon:` | The agent asked a question in a comment and waits for the answer. | Agent, which also removes it |
+| `on hold :lock:` | Paused until further notice. | Human |
+| `long term :hourglass:` | Will take a longer time. | Human |
+| `good first issue :heart:` | Good for newcomers. | Human |
+| `help wanted :hatching_chick:` | Extra attention is needed. | Human |
+
+To rename a label, rename it on GitHub first (`gh label edit "<old name>" --name "<new name>"`), so issues keep it, and then in
+the label file. Do not rename the `status:` labels: the workflow builds their names from the status.
 
 ## Automation
 
-Two workflows keep the status labels current. Both resolve labels from the label file by key
-(`.github/scripts/Get-LabelMap.ps1`), so renamed labels keep working. Set the repository variable `LABEL_FILE` when your label file
-is not at `templates/github/other/github-labels.jsonc`.
-
 | Workflow | Trigger | Effect |
 | -------- | ------- | ------ |
-| [issue-status.yaml](../../.github/workflows/issue-status.yaml) | Pull request opened | Linked issues (`Closes #n`): remove `todo` and `plan-proposed`, set `in-progress` and `in-pr`. |
-| | Pull request merged | Remove `todo`, `in-progress` and `in-pr`, set `completed`. |
-| | Pull request closed without merge | Set `in-progress`, remove `in-pr` and comment. |
-| | Issue reopened | Remove `completed`, set `todo`. |
-| [approval-guard.yaml](../../.github/workflows/approval-guard.yaml) | `approved` label set | Removes it and comments when a bot set it, or when the issue has no `plan-proposed`. |
+| [issue-status-labels.yml](../../.github/workflows/issue-status-labels.yml) | Issue status changed | Sets the matching `status:` label and removes the others. |
+| | Branch created with an issue number, such as `agent/1-process-docs` | Moves an open issue in Backlog or Todo to In progress. |
+| | Started by hand | Syncs the label of every issue. |
 | [human-approval.yaml](../../.github/workflows/human-approval.yaml) | Pull request opened or pushed, review submitted or dismissed | Sets the commit status `human-approval`: `success` only with an approval of a human with write access on the latest commit. The ruleset requires it, see [rulesets.md](./rulesets.md). |
 
-The approval guard is a safety net that reacts after the label is set. It runs only when the repository variable
-`APPROVAL_GUARD_ENABLED` is `true`. Enable it once the agent works as the GitHub App, because before that the agent uses a human
-login and the guard cannot tell them apart.
+GitHub does not guarantee that every status change starts the workflow. If a label is out of date, sync all issues:
 
-> [!NOTE]
-> Workflows that use the default `GITHUB_TOKEN` do not trigger other workflows. The label changes above therefore do not start
-> any further automation.
+```powershell
+gh workflow run issue-status-labels.yml
+```
 
 ## After a merge
 
@@ -107,32 +124,56 @@ When a human tells the agent that a pull request is merged, the agent:
 1. Switches to the default branch and fast-forwards it (`git pull --ff-only`).
 2. Deletes the local branch of the pull request and prunes remote references (`git fetch --prune`).
 3. Confirms the remote branch is gone (`git ls-remote --heads origin <branch>` shows nothing).
-4. Checks the issue: it is closed and carries `completed`, without `in-progress` or `in-pr`. It corrects the labels if the
-   workflow did not, and says so.
-5. Proposes the next step from the queue of issues labeled `plan-proposed` or `approved`.
+4. Checks the issue: it is closed, its status is Done and its only status label is `status: done`. It corrects the status, or
+   starts the label workflow, when that is not the case, and says so.
+5. Proposes the next step from the open issues, those with `approved :+1:` first.
 
 ## The issue is the source of truth
 
 The issue is where the team and the agents read the status and the decisions. It is created from the
 [agent task form](../../.github/ISSUE_TEMPLATE/01-agent-task.yml), which asks for the goal, context, proposed plan, risk and
-impact, smoke test and decision log. The form sets the title of the `plan-proposed` label; issue forms cannot resolve keys, so
-update the form when you rename that label. Pull requests use the [template](../../.github/pull_request_template.md). Keep the
-issue current:
+impact, smoke test and decision log. Pull requests use the [template](../../.github/pull_request_template.md). Keep the issue
+current:
 
 - Agent-created issues use the sections of the agent task form, in that order. The form only guides people in the web UI;
   issues created with the API or `gh` skip it, so the agent follows the same sections itself.
 - The **Proposed plan** is the approved plan. If the plan changes during the work, the agent updates it and adds a line to the
   decision log, and a human re-approves when the change is more than cosmetic.
 - The **Decision log** lists every decision with the date and who made it, human or agent.
-- The **status** is the set of label keys above, not text in the description.
+- The **status** is the GitHub issue status, not text in the description.
 
 ## Branches, commits and pull requests
 
 - Agents work only on branches named `agent/<issue-number>-<slug>`, for example `agent/1-process-docs`.
+- Push a new branch right away, before the first commit. GitHub does not see a local branch, so without the push the issue keeps
+  its old status while the work is already going on:
+
+  ```powershell
+  git switch -c agent/1-process-docs
+  git push -u origin agent/1-process-docs
+  ```
+
 - Commit and pull request titles are Conventional Commits: `<type>: <Capitalized summary>`.
   The pull request title becomes the commit title on `main`.
 - The pull request description closes the issue (`Closes #1`) and contains the smoke test.
 - Agent commits carry a `Co-Authored-By` line, see [agent-identity.md](./agent-identity.md).
+
+## Request the review
+
+The agent requests the review from the human who initiated the issue, because that person knows best whether the result is right.
+It takes the first of these that applies:
+
+1. The author of the issue, when that is a human with write access.
+2. The human who set `approved :+1:`. This covers issues created by the agent and issues from people without write access, whose
+   approval does not count for the merge.
+3. Nobody. The agent says so in the pull request and asks in the issue who should review.
+
+```powershell
+gh pr edit <number> --add-reviewer <login>
+```
+
+GitHub does not let anyone review their own pull request, so this needs an agent that runs as the App, see
+[agent-identity.md](./agent-identity.md#running-as-the-bot).
 
 ## Sync the labels
 
@@ -144,13 +185,9 @@ dry run unless you pass `-Apply`:
 ./scripts/Sync-Labels.ps1 -Owner msckite -Repository az-platform-kite-agent -Apply    # sync, then a second run that must change nothing
 ```
 
-It validates the label file first (unique kebab-case keys, and the keys that the process needs). It stops on a likely rename,
-because `Set-GitHubLabels` matches labels by name and would delete the old label and its issue associations. Pass `-Force` when
-the rename is intended.
-
-> [!NOTE]
-> Set the `approved` label while the issue still has `plan-proposed`. The approval guard checks the labels at that moment, so
-> removing `plan-proposed` first, or in the same edit, makes it revert the approval.
+It validates the label file first (unique names, and the seven `status:` labels that the workflow needs). It stops on a likely
+rename, because `Set-GitHubLabels` matches labels by name and would delete the old label and its issue associations. Pass
+`-Force` when the rename is intended.
 
 ## Smoke tests
 

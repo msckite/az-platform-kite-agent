@@ -66,8 +66,8 @@ merge in principle, so what stops it is the [ruleset](./rulesets.md): a merge ne
 the bypass list. Never add the App to a bypass list.
 
 > [!IMPORTANT]
-> Setting the `approved` label is a human gate, but GitHub cannot restrict a single label to humans through permissions alone.
-> The agent rule in [AGENTS.md](../../AGENTS.md) forbids it and a workflow reverts it. Treat both as controls.
+> Setting the label `approved :+1:` is a human gate, but Issues write also allows the App to do it. Only the agent rule in
+> [AGENTS.md](../../AGENTS.md) forbids it. The technical control is the merge, see [rulesets.md](./rulesets.md).
 
 ## Keep the private key safe
 
@@ -165,7 +165,8 @@ The agent must not reuse your identity through another route:
 - Remove or disable integrations that act as you, for example a GitHub connector in an AI tool that uses your account.
 - Start Claude Code from a terminal where `GH_TOKEN` is the installation token. Do not sign `gh` in with your own account in
   that terminal.
-- Keep Claude Code on permission prompts, so you approve each command.
+- Use Auto mode only in a session that runs as the App, where the ruleset stops a merge. Keep Claude Code on permission prompts
+  in a session with your own login, because an admin can bypass the ruleset.
 
 ## Smoke test
 

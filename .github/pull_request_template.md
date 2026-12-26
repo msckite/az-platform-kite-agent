@@ -13,7 +13,7 @@
 ## Checklist
 
 - [ ] The title is a Conventional Commit: `<type>: <Capitalized summary>`
-- [ ] The issue has the `approved` label and this pull request closes it
+- [ ] The issue has the label `approved :+1:` and this pull request closes it
 - [ ] The documentation is updated
 - [ ] No secrets, tokens or private keys are committed
 

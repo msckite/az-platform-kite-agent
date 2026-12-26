@@ -26,10 +26,10 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 | Area | State |
 | ---- | ----- |
 | Repository foundation | Done |
-| Label set with keys | Done |
+| Label set | Done |
 | Rulesets | Done, see [rulesets](./docs/contributors/rulesets.md) |
 | Process, GitHub App and agent identity guides | Done, see [process](./docs/contributors/process.md), [GitHub App setup](./docs/contributors/github-app-setup.md) and [agent identity](./docs/contributors/agent-identity.md) |
-| Label status workflows and approval guard | Done, see [process](./docs/contributors/process.md#automation) |
+| Issue status labels | Done, see [process](./docs/contributors/process.md#automation) |
 | Agent token script (run as the GitHub App) | Done, see [GitHub App setup](./docs/contributors/github-app-setup.md#let-claude-code-use-the-app) |
 | Issue form and pull request template | Done, see [process](./docs/contributors/process.md#the-issue-is-the-source-of-truth) |
 | Label sync script | Done, see [process](./docs/contributors/process.md#sync-the-labels) |

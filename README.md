@@ -25,7 +25,7 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 
 | Plugin&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does | Install |
 | ------ | ------------ | ------- |
-| [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. Sets up the issue workflow and the labels in a repository after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
+| [`kite-workflow`](./plugins/kite-workflow/README.md) | Creates GitHub issues with a plan you agreed on and works on them from approval to merged pull request, with progress and test evidence in the issue. Sets up the issue workflow and the labels in a repository after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
 | `kite-agent` | Knows the `MSCKite.Azure.Platform` module and helps you start a platform project. | _Planned_ |
 
 The plugins come from the marketplace `msckite/az-platform-kite-agent`, which you add once before you install the first one.

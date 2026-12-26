@@ -154,7 +154,8 @@ impact, smoke test and decision log. Pull requests use the [template](../../.git
 current:
 
 - Agent-created issues use the sections of the agent task form, in that order. The form only guides people in the web UI;
-  issues created with the API or `gh` skip it, so the agent follows the same sections itself.
+  issues created with the API or `gh` skip it, so the agent follows the same sections itself. The skill `create-issue` of the
+  plugin [`kite-workflow`](../../plugins/kite-workflow/README.md) does that.
 - The **Proposed plan** is the approved plan. If the plan changes during the work, the agent updates it and adds a line to the
   decision log, and a human re-approves when the change is more than cosmetic.
 - The **Decision log** lists every decision with the date and who made it, human or agent.

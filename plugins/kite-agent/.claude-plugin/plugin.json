@@ -1,0 +1,13 @@
+{
+  "name": "kite-agent",
+  "displayName": "MSCKite™ Kite Agent",
+  "version": "0.1.0",
+  "description": "Start an Azure platform project with the MSCKite.Azure.Platform PowerShell module: check what you need, choose the setup, create the config and preview it before you apply anything",
+  "author": {
+    "name": "MSCKite™"
+  },
+  "homepage": "https://github.com/msckite/az-platform-kite-agent/tree/main/plugins/kite-agent",
+  "repository": "https://github.com/msckite/az-platform-kite-agent",
+  "license": "MIT",
+  "keywords": ["azure", "platform-engineering", "powershell", "entra-id", "github-actions"]
+}

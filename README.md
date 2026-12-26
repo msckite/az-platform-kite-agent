@@ -13,7 +13,7 @@ Two things in one repository:
 
 1. **Claude Code plugins**, see [the plugins](#plugins). The Kite Agent is the plugin that knows the
    [`MSCKite.Azure.Platform`](https://www.powershellgallery.com/packages/MSCKite.Azure.Platform) PowerShell module, its goals,
-   principles and governance, so people can start their own platform projects smoothly. _(planned)_
+   principles and governance, so people can start their own platform projects smoothly.
 2. **A human-in-the-loop way of working** with coding agents (Claude Code first, GitHub Copilot later), built on
    GitHub issues, labels, branches and pull requests.
 
@@ -26,7 +26,7 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 | Plugin | What it does | Install |
 | ------ | ------------ | ------- |
 | [`kite-workflow`](./plugins/kite-workflow/README.md) | Creates GitHub issues with a plan you agreed on and works on them from approval to merged pull request, with progress and test evidence in the issue. Sets up the issue workflow and the labels in a repository after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
-| `kite-agent` | Knows the `MSCKite.Azure.Platform` module and helps you start a platform project. | _Planned_ |
+| [`kite-agent`](./plugins/kite-agent/README.md) | Helps you start an Azure platform project with the `MSCKite.Azure.Platform` module: checks what you need, explains the choices, creates the config and previews it. You apply it yourself. | [Install steps](./plugins/kite-agent/README.md#install) |
 
 The plugins come from the marketplace `msckite/az-platform-kite-agent`, which you add once before you install the first one.
 
@@ -44,7 +44,7 @@ The plugins come from the marketplace `msckite/az-platform-kite-agent`, which yo
 | Label sync (skill `sync-labels`) | Done, see [process](./docs/contributors/process.md#sync-the-labels) |
 | Issue workflow setup (skill `setup-issue-workflow`) | Done, see [the plugin README](./plugins/kite-workflow/README.md#set-up-the-issue-workflow) |
 | Plugin `kite-workflow` | First version, see [its README](./plugins/kite-workflow/README.md) |
-| Plugin `kite-agent` | Planned |
+| Plugin `kite-agent` | First version, see [its README](./plugins/kite-agent/README.md) |
 
 ## License
 

@@ -1,12 +1,12 @@
 # Agent instructions
 
-This repository builds the **MSCKite Kite Agent**, a Claude Code plugin that helps people use the
-`MSCKite.Azure.Platform` PowerShell module, and it is also where we define the default
+This repository is the **MSCKite plugin marketplace** for Claude Code. It holds the `kite-workflow` plugin and later the **Kite
+Agent**, a plugin that helps people use the `MSCKite.Azure.Platform` PowerShell module. It is also where we define the default
 **human-in-the-loop (HITL)** way of working with coding agents. This file is the single, tool-neutral
 source of rules. `CLAUDE.md` and other tool adapters point here.
 
 > [!NOTE]
-> This repository is in its foundation phase. The working process is in use, but the Kite Agent plugin is not built yet.
+> The working process is in use and the `kite-workflow` plugin contains it. The Kite Agent plugin is not built yet.
 
 ## Principles
 
@@ -65,9 +65,21 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
   `sed` or other Unix tools in them.
 - Windows with Git Bash has no Python. Use PowerShell or editor tooling for scripted edits.
 
+## Changing plugins
+
+- Make one plugin per audience, so nobody loads skills they do not need. Names are `kebab-case` and permanent: users have to
+  migrate when a published plugin is renamed.
+- Raise `version` in the plugin's `plugin.json` with every change to that plugin, using semantic versioning. Users do not receive
+  a change without it. Do not set a version in `marketplace.json`.
+- Keep skills short and tool-neutral, and let the rules of the target repository go first. The `description` says what the skill
+  does and when to use it, because the agent selects a skill by it.
+- When the process in `docs/contributors/process.md` changes, check whether the skill `work-on-issue` must change too.
+- Add every plugin to the table in the README, and run `claude plugin validate <path> --strict` on the root and on the plugin.
+
 ## Repository map
 
-- `plugin/` - the Kite Agent Claude Code plugin _(planned)_.
+- `.claude-plugin/marketplace.json` - the marketplace `msckite`, with one entry per plugin.
+- `plugins/<name>/` - one folder per plugin: manifest, README and skills.
 - `templates/` and `schemas/` - starter files consumers copy, such as the label set.
 - `.github/` - issue forms, pull request template and workflows.
 - `docs/` - contributor and consumer documentation.

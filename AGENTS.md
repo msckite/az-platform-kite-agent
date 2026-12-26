@@ -23,7 +23,8 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 4. A human sets the label `approved :+1:`, manually or by asking the agent to do it on their behalf. Work may now start.
 5. The agent creates a branch (`agent/<issue-number>-<slug>`) and pushes it right away, still empty, so the issue moves to
    In progress. Then it does the work and reports back.
-6. The agent always offers a smoke-test script a human can run to prove the change.
+6. The agent runs the smoke test, a script a human can run as well, and fixes the problem first when it fails (see
+   [Smoke tests](./docs/contributors/process.md#smoke-tests)).
 7. The agent opens a pull request that closes the issue and requests a review from the human who initiated the issue (see
    [Request the review](./docs/contributors/process.md#request-the-review)). A human reviews and merges it.
 
@@ -33,8 +34,11 @@ see [docs/contributors/process.md](./docs/contributors/process.md#issue-status).
 human, ask the question in an issue comment and set the label `needs input :speech_balloon:`.
 
 After a human reports a merge, the agent cleans up: fast-forward the default branch, delete the local branch, prune remote
-references, confirm the remote branch is gone and check that the issue status is Done (see
-[After a merge](./docs/contributors/process.md#after-a-merge)).
+references, confirm the remote branch is gone, check that the issue status is Done and run the smoke test again on the default
+branch (see [After a merge](./docs/contributors/process.md#after-a-merge)).
+
+The agent comments on the issue when work starts, when the pull request is in review and when the issue is done. The last two
+comments contain the smoke test result (see [Progress comments](./docs/contributors/process.md#progress-comments)).
 
 ## Rules that must not be broken
 

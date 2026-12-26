@@ -33,19 +33,19 @@ is normal; the bot's page is [github.com/apps/msckite-agent](https://github.com/
 - Read the repository, issues and pull requests.
 - Research and propose a plan in chat.
 - Create an issue from the issue form with the approved plan.
-- Set status labels by key: `plan-proposed`, `in-progress`, `in-pr`.
-- Create branches named `agent/<issue-number>-<slug>`, commit, push and open pull requests.
+- Set the label `needs input :speech_balloon:` while it waits for an answer, and remove it afterwards.
+- For an approved issue, without asking again: create the branch `agent/<issue-number>-<slug>`, commit, push, comment on the issue, open the pull request and request the review.
 - Offer a smoke test with every change.
 
 ## What the agent may not do
 
-- Set `approved`, unless a human explicitly asks for it in the current chat.
+- Set `approved :+1:`, unless a human explicitly asks for it in the current chat.
 - Push to any branch other than `agent/**`.
 - Merge or approve pull requests, delete branches it did not create, or create releases and tags.
 - Change rulesets, settings, secrets or the agent's own permissions.
 - Act with a human's credentials or tokens.
 
-Anything that is hard to reverse, or visible to others, requires an explicit yes in the chat first.
+Anything else that is hard to reverse, or visible to others, requires an explicit yes in the chat first.
 
 ## Running as the bot
 
@@ -56,12 +56,6 @@ login. See [github-app-setup.md](./github-app-setup.md#let-claude-code-use-the-a
 The Claude desktop app can run as the bot too, when it is started through the script with `-ClaudePath` (quit it completely first),
 see the note in the setup guide. An approval by the bot does not unblock a pull request: the ruleset also requires the commit status
 `human-approval`, which needs an approval of a human with write access, see [rulesets.md](./rulesets.md).
-
-Once the agent runs as the bot, enable the approval guard by setting the repository variable `APPROVAL_GUARD_ENABLED` to `true`:
-
-```powershell
-gh variable set APPROVAL_GUARD_ENABLED --body true --repo msckite/az-platform-kite-agent
-```
 
 ## Commits and pull requests
 

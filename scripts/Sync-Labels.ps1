@@ -8,8 +8,8 @@
     With -Apply it runs the sync and then runs it again; the second run must report nothing to change.
 
     Set-GitHubLabels identifies labels by name. A renamed label therefore becomes a new label and the old one is removed, and its
-    issues lose the label. A rename is detected as a label to remove and a label to create with the same color and description
-    (remote labels carry no key). The script stops on a likely rename unless -Force is passed.
+    issues lose the label. A rename is detected as a label to remove and a label to create with the same color and description.
+    The script stops on a likely rename unless -Force is passed.
 
     Requires the MSCKite.Azure.Platform module and a gh login with permission on the repository. Nothing is installed.
 
@@ -52,6 +52,31 @@ function ConvertTo-LabelRecord {
         Name        = [string]$Label.name
         Color       = ([string]$Label.color).TrimStart('#').ToLowerInvariant()
         Description = [string]$Label.description
+    }
+}
+
+# GitHub ignores case when it compares label names. The issue-status-labels workflow builds the status names from the issue status.
+function Assert-LabelSet {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)]
+        [AllowEmptyCollection()]
+        [object[]]$Label
+    )
+
+    if ($Label | Where-Object { [string]::IsNullOrWhiteSpace($_.Name) }) {
+        throw 'The label file has a label without a name.'
+    }
+
+    $duplicates = @($Label | Group-Object -Property Name | Where-Object { $_.Count -gt 1 })
+    if ($duplicates.Count -gt 0) {
+        throw "Duplicate label name(s): $($duplicates.Name -join ', ')."
+    }
+
+    $required = 'backlog', 'todo', 'in progress', 'in review', 'done', 'not planned', 'duplicate' | ForEach-Object { "status: $_" }
+    $missing = @($required | Where-Object { $_ -cnotin $Label.Name })
+    if ($missing.Count -gt 0) {
+        throw "Label file is missing status label(s): $($missing -join ', ')."
     }
 }
 
@@ -109,11 +134,9 @@ function Invoke-LabelSync {
         throw 'Module MSCKite.Azure.Platform is not installed. Install it from the PowerShell Gallery; this script installs nothing.'
     }
 
-    # Validates unique kebab-case keys and the keys that the process needs; throws on a problem.
-    $null = & ([IO.Path]::Combine($PSScriptRoot, '..', '.github', 'scripts', 'Get-LabelMap.ps1')) -LabelFilePath $LabelFilePath
-
     $lines = Get-Content -LiteralPath $LabelFilePath | Where-Object { $_ -notmatch '^\s*//' }
     $desired = @((($lines -join "`n") | ConvertFrom-Json).labels | ForEach-Object { ConvertTo-LabelRecord $_ })
+    Assert-LabelSet -Label $desired
 
     $remoteJson = gh api "repos/$Owner/$Repository/labels" --paginate
     if ($LASTEXITCODE -ne 0) {

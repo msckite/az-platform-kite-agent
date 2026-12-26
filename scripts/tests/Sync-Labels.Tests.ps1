@@ -18,6 +18,39 @@ Describe 'ConvertTo-LabelRecord' {
     }
 }
 
+Describe 'Assert-LabelSet' {
+    BeforeAll {
+        $script:statusLabels = 'backlog', 'todo', 'in progress', 'in review', 'done', 'not planned', 'duplicate' |
+            ForEach-Object { Get-TestLabel "status: $_" }
+    }
+
+    It 'accepts the label set of this repository' {
+        $path = [IO.Path]::Combine($PSScriptRoot, '..', '..', 'templates', 'github', 'other', 'github-labels.jsonc')
+        $json = (Get-Content -LiteralPath $path | Where-Object { $_ -notmatch '^\s*//' }) -join "`n"
+        $labels = @(($json | ConvertFrom-Json).labels | ForEach-Object { ConvertTo-LabelRecord $_ })
+        { Assert-LabelSet -Label $labels } | Should -Not -Throw
+    }
+
+    It 'accepts labels that share a color' {
+        $labels = $statusLabels + (Get-TestLabel 'one' 'cfd3d7') + (Get-TestLabel 'two' 'cfd3d7')
+        { Assert-LabelSet -Label $labels } | Should -Not -Throw
+    }
+
+    It 'stops on names that differ only in case' {
+        $labels = $statusLabels + (Get-TestLabel 'bug') + (Get-TestLabel 'Bug')
+        { Assert-LabelSet -Label $labels } | Should -Throw '*Duplicate label name*'
+    }
+
+    It 'stops on a label without a name' {
+        { Assert-LabelSet -Label ($statusLabels + (Get-TestLabel '')) } | Should -Throw '*without a name*'
+    }
+
+    It 'stops when a status label is missing' {
+        $labels = @($statusLabels | Where-Object Name -ne 'status: done')
+        { Assert-LabelSet -Label $labels } | Should -Throw '*status: done*'
+    }
+}
+
 Describe 'Get-LabelPlan' {
     It 'finds nothing to do when the labels match' {
         $label = Get-TestLabel 'bug' 'd73a4a' 'Something is wrong'

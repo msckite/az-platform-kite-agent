@@ -19,26 +19,33 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 
 1. A human asks a question or states a need.
 2. The agent researches and proposes a plan in chat. The human adjusts it until it is approved.
-3. The agent creates a GitHub issue from the issue form with the approved plan (label key `plan-proposed`).
-4. A human sets `approved` on the issue, manually or by asking the agent to do it on their behalf.
-5. The agent proposes a branch (`agent/<issue-number>-<slug>`), does the work and reports back.
+3. The agent creates a GitHub issue from the issue form with the approved plan (status Backlog).
+4. A human sets the label `approved :+1:`, manually or by asking the agent to do it on their behalf. Work may now start.
+5. The agent creates a branch (`agent/<issue-number>-<slug>`) and pushes it right away, still empty, so the issue moves to
+   In progress. Then it does the work and reports back.
 6. The agent always offers a smoke-test script a human can run to prove the change.
-7. The agent opens a pull request that closes the issue. A human reviews and merges it.
+7. The agent opens a pull request that closes the issue and requests a review from the human who initiated the issue (see
+   [Request the review](./docs/contributors/process.md#request-the-review)). A human reviews and merges it.
 
-Status is tracked with label **keys** (not label titles); see
-[templates/github/other/github-labels.jsonc](./templates/github/other/github-labels.jsonc). Workflows set most status labels,
-see [docs/contributors/process.md](./docs/contributors/process.md#automation).
+Progress is tracked with the GitHub issue status. A workflow mirrors it in one `status:` label, so never set those labels by hand;
+see [docs/contributors/process.md](./docs/contributors/process.md#issue-status). The label set is in
+[templates/github/other/github-labels.jsonc](./templates/github/other/github-labels.jsonc). While you wait for an answer from a
+human, ask the question in an issue comment and set the label `needs input :speech_balloon:`.
 
 After a human reports a merge, the agent cleans up: fast-forward the default branch, delete the local branch, prune remote
-references, confirm the remote branch is gone and check that the issue labels match its state (see
+references, confirm the remote branch is gone and check that the issue status is Done (see
 [After a merge](./docs/contributors/process.md#after-a-merge)).
 
 ## Rules that must not be broken
 
 - Do not push to `main`. Work on a branch and open a pull request.
 - Do not merge or approve pull requests, delete branches you did not create, or create releases or tags.
-- Do not set the `approved` label on your own initiative. Only on an explicit human request in the current chat.
-- Ask before any action that is hard to reverse or visible to others (creating issues, pushing, opening pull requests).
+- Do not start work on an issue without the label `approved :+1:`, and do not set that label on your own initiative. Only on an
+  explicit human request in the current chat.
+- The label `approved :+1:` covers the work on that issue: commit, push to its `agent/**` branch, comment on the issue, open the
+  pull request and request the review without asking again.
+- Ask first when the work goes beyond the approved plan, and before any other action that is hard to reverse or visible to
+  others, such as creating issues, deleting labels or changing repository settings.
 - Never commit secrets, tokens or private keys.
 
 ## Conventions

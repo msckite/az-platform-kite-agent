@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://raw.githubusercontent.com/msckite/az-platform-kite-agent/refs/heads/main/schemas/github-labels.schema.json",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "title": "GitHub label definitions for the Kite Agent process",
   "type": "object",
   "additionalProperties": false,
@@ -11,7 +11,7 @@
     },
     "templateVersion": {
       "description": "Version of the template contract.",
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "labels": {
       "type": "array",
@@ -29,15 +29,10 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "key": {
-          "type": "string",
-          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-          "description": "Stable kebab-case identifier that agents and workflows use instead of the label name"
-        },
         "name": {
           "type": "string",
           "minLength": 1,
-          "description": "Label title shown in GitHub; may be renamed freely"
+          "description": "Label name shown in GitHub; identifies the label and must be unique, ignoring case"
         },
         "color": {
           "type": "string",
@@ -50,7 +45,6 @@
         }
       },
       "required": [
-        "key",
         "name",
         "color"
       ]

@@ -121,7 +121,8 @@ If it reports an error, explain the cause, fix the config and run it again. Then
 2. What it creates per environment: resource groups, security groups, identities and GitHub environments.
 3. What already exists and would change.
 
-Also say that the new security groups start without members, so the user adds people to them afterwards.
+Also say that the new security groups start without members, so the user adds people to them afterwards, and that by default nobody has
+to approve a deployment to `prd`. Required reviewers can be added in `environments.jsonc`, in a public repository or with GitHub Enterprise.
 
 ## 5. Hand over
 

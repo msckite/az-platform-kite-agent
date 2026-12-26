@@ -98,7 +98,7 @@ Keep them short. A question is always a separate comment, together with the labe
 
 ## Labels
 
-The default set is [templates/github/other/github-labels.jsonc](../../templates/github/other/github-labels.jsonc). A label is
+The default set is [github-labels.jsonc](../../plugins/kite-workflow/skills/sync-labels/assets/github-labels.jsonc). A label is
 identified by its name. Besides the `status:` labels there are labels that classify the work (`bug`, `chore`, `documentation`,
 `enhancement`, `question`) and labels with extra information:
 
@@ -111,8 +111,8 @@ identified by its name. Besides the `status:` labels there are labels that class
 | `good first issue :heart:` | Good for newcomers. | Human |
 | `help wanted :hatching_chick:` | Extra attention is needed. | Human |
 
-To rename a label, rename it on GitHub first (`gh label edit "<old name>" --name "<new name>"`), so issues keep it, and then in
-the label file. Do not rename the `status:` labels: the workflow builds their names from the status.
+To rename a label, change the label file and [sync the labels](#sync-the-labels). When more than the emoji or the capitals change,
+rename it on GitHub first (`gh label edit "<old name>" --name "<new name>"`), so issues keep it. Do not rename the `status:` labels: the workflow builds their names from the status.
 
 ## Automation
 
@@ -192,18 +192,19 @@ GitHub does not let anyone review their own pull request, so this needs an agent
 
 ## Sync the labels
 
-[scripts/Sync-Labels.ps1](../../scripts/Sync-Labels.ps1) wraps `Set-GitHubLabels` of the `MSCKite.Azure.Platform` module. It is a
-dry run unless you pass `-Apply`:
+Ask the agent to sync the labels. It uses the skill `sync-labels` of the plugin
+[`kite-workflow`](../../plugins/kite-workflow/README.md): it compares the labels of the repository with the label file, shows what
+would change and waits for your approval. You can also run the script of the skill yourself, in PowerShell 7:
 
 ```powershell
-./scripts/Sync-Labels.ps1 -Owner msckite -Repository az-platform-kite-agent           # dry run: what would change
-./scripts/Sync-Labels.ps1 -Owner msckite -Repository az-platform-kite-agent -Apply    # sync, then a second run that must change nothing
+$sync = './plugins/kite-workflow/skills/sync-labels/scripts/Sync-Labels.ps1'
+& $sync                          # preview: shows what would change and a code
+& $sync -ApprovalCode <code>     # makes exactly those changes and compares again
 ```
 
-It validates the label file first (unique names, and the seven `status:` labels that the workflow needs). It stops on a likely
-rename, because `Set-GitHubLabels` matches labels by name and would delete the old label and its issue associations. Pass
-`-Force` when the rename is intended.
-
+- A label whose name differs only in emoji or capitals is renamed, so issues keep it.
+- A label that is not in the label file is kept. Deleting needs `-Delete '<name>'` and its own preview and code.
+- The code stops matching when the labels or the label file change, so nobody approves changes they did not see.
 ## Smoke tests
 
 Every change comes with a smoke test a human can run to prove the change behaves as expected. The agent states the command and

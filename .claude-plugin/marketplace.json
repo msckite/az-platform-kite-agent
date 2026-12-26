@@ -8,7 +8,7 @@
     {
       "name": "kite-workflow",
       "source": "./plugins/kite-workflow",
-      "description": "Work on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue"
+      "description": "Work on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue, and sync the issue labels"
     }
   ]
 }

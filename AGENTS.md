@@ -30,7 +30,7 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 
 Progress is tracked with the GitHub issue status. A workflow mirrors it in one `status:` label, so never set those labels by hand;
 see [docs/contributors/process.md](./docs/contributors/process.md#issue-status). The label set is in
-[templates/github/other/github-labels.jsonc](./templates/github/other/github-labels.jsonc). While you wait for an answer from a
+[github-labels.jsonc](./plugins/kite-workflow/skills/sync-labels/assets/github-labels.jsonc). While you wait for an answer from a
 human, ask the question in an issue comment and set the label `needs input :speech_balloon:`.
 
 After a human reports a merge, the agent cleans up: fast-forward the default branch, delete the local branch, prune remote
@@ -82,6 +82,6 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
 
 - `.claude-plugin/marketplace.json` - the marketplace `msckite`, with one entry per plugin.
 - `plugins/<name>/` - one folder per plugin: manifest, README and skills.
-- `templates/` and `schemas/` - starter files consumers copy, such as the label set.
+- `templates/` and `schemas/` - starter files consumers copy, such as the rulesets, and the schema of the label file.
 - `.github/` - issue forms, pull request template and workflows.
 - `docs/` - contributor and consumer documentation.

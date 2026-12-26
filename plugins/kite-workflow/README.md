@@ -1,6 +1,7 @@
 # MSCKite™ Workflow
 
-`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request.
+`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request, and
+sync the issue labels of a repository.
 **AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.
 
 ## Install
@@ -31,14 +32,26 @@ Ask Claude to work on an issue, or start the skill yourself:
 /kite-workflow:work-on-issue 12
 ```
 
-| Skill | What it does |
+| Skill&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
 | ----- | ------------ |
 | `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
+| `sync-labels` | Compares the issue labels of your repository with a label file, shows what would change and syncs them after your approval. Needs [PowerShell 7.2](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) or later. |
+
+To sync the labels, ask Claude to do it or type:
+
+```text
+/kite-workflow:sync-labels
+```
+
+It uses a [default label set](./skills/sync-labels/assets/github-labels.jsonc). To use your own set, copy that file to
+`.github/github-labels.jsonc` in your repository, change it and merge it to the default branch.
 
 ## What you decide
 
 - **The start.** The agent only starts when the issue has your approval label, such as `approved`. Without such a label in the
   repository, it asks you for a go in the chat.
+- **Every label change.** The agent shows a preview first and changes only what you approve. It deletes a label only when you ask for
+  that label.
 - **The merge.** The agent never approves or merges a pull request.
 
 The rules in your repository's `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` go before the rules of this plugin.

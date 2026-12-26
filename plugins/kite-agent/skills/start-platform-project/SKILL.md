@@ -114,7 +114,7 @@ This only reads, with the sign-ins of the user:
 $preview = Set-Platform -WhatIf
 $preview | Format-List StoppedAtPhase, PhasesWithErrors
 $roles = foreach ($item in @($preview.SecurityGroups) + @($preview.EnvironmentIdentities)) {
-    $item.RoleAssignments | Select-Object @{ n = 'Who'; e = { $item.DisplayName ?? $item.IdentityName } }, Role, Scope, Action
+    $item.RoleAssignments | Select-Object @{ n = 'Who'; e = { $item.DisplayName ?? $item.IdentityName } }, Role, Action, Scope
 }
 $roles | Format-Table -Wrap
 ```

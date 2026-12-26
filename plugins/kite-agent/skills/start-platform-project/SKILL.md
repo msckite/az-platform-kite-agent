@@ -112,10 +112,11 @@ This only reads, with the sign-ins of the user:
 
 ```powershell
 $preview = Set-Platform -WhatIf
-$preview | Select-Object StoppedAtPhase, PhasesWithErrors
-foreach ($item in @($preview.SecurityGroups) + @($preview.EnvironmentIdentities)) {
+$preview | Format-List StoppedAtPhase, PhasesWithErrors
+$roles = foreach ($item in @($preview.SecurityGroups) + @($preview.EnvironmentIdentities)) {
     $item.RoleAssignments | Select-Object @{ n = 'Who'; e = { $item.DisplayName ?? $item.IdentityName } }, Role, Scope, Action
 }
+$roles | Format-Table -Wrap
 ```
 
 The `What if` lines leave out the roles of everything that doesn't exist yet. So take the roles from this list, never from those lines.
@@ -136,6 +137,7 @@ to approve a deployment to `prd`. Required reviewers can be added in `environmen
 2. Give the user the command to run after they merged it, in PowerShell from the root of the updated default branch:
 
    ```powershell
+   Import-Module MSCKite.Azure.Platform -RequiredVersion <version>
    Set-Platform
    ```
 

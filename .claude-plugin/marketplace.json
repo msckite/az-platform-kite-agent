@@ -1,8 +1,8 @@
 {
   "name": "msckite",
-  "description": "MSCKite plugins for working with coding agents: agents execute, humans decide",
+  "description": "MSCKite™ plugins for working with coding agents: agents execute, humans decide",
   "owner": {
-    "name": "MSCKite"
+    "name": "MSCKite™"
   },
   "plugins": [
     {

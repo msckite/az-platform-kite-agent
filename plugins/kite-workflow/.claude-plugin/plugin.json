@@ -1,9 +1,10 @@
 {
   "name": "kite-workflow",
+  "displayName": "MSCKite™ Workflow",
   "version": "0.1.0",
   "description": "Work on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue",
   "author": {
-    "name": "MSCKite"
+    "name": "MSCKite™"
   },
   "homepage": "https://github.com/msckite/az-platform-kite-agent/tree/main/plugins/kite-workflow",
   "repository": "https://github.com/msckite/az-platform-kite-agent",

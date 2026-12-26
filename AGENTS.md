@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repository is the **MSCKite plugin marketplace** for Claude Code. It holds the `kite-workflow` plugin and later the **Kite
+This repository is the **MSCKite™ plugin marketplace** for Claude Code. It holds the `kite-workflow` plugin and later the **Kite
 Agent**, a plugin that helps people use the `MSCKite.Azure.Platform` PowerShell module. It is also where we define the default
 **human-in-the-loop (HITL)** way of working with coding agents. This file is the single, tool-neutral
 source of rules. `CLAUDE.md` and other tool adapters point here.
@@ -69,6 +69,8 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
 
 - Make one plugin per audience, so nobody loads skills they do not need. Names are `kebab-case` and permanent: users have to
   migrate when a published plugin is renamed.
+- Write `MSCKite™` in names people read, such as `displayName`, `author` and `owner`. Identifiers stay plain (`msckite`,
+  `kite-workflow`), because Claude Code rejects other characters there.
 - Raise `version` in the plugin's `plugin.json` with every change to that plugin, using semantic versioning. Users do not receive
   a change without it. Do not set a version in `marketplace.json`.
 - Keep skills short and tool-neutral, and let the rules of the target repository go first. The `description` says what the skill

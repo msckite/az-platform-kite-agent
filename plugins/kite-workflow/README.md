@@ -1,6 +1,6 @@
-# kite-workflow
+# MSCKite™ Workflow
 
-A Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request. **AI supports, humans
+`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request. **AI supports, humans
 decide:** a human approves the start and the merge, and the agent does the work in between.
 
 ## Install

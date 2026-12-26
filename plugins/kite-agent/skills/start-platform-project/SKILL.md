@@ -113,7 +113,12 @@ This only reads, with the sign-ins of the user:
 ```powershell
 $preview = Set-Platform -WhatIf
 $preview | Select-Object StoppedAtPhase, PhasesWithErrors
+foreach ($item in @($preview.SecurityGroups) + @($preview.EnvironmentIdentities)) {
+    $item.RoleAssignments | Select-Object @{ n = 'Who'; e = { $item.DisplayName ?? $item.IdentityName } }, Role, Scope, Action
+}
 ```
+
+The `What if` lines leave out the roles of everything that doesn't exist yet. So take the roles from this list, never from those lines.
 
 If it reports an error, explain the cause, fix the config and run it again. Then explain the result in plain words, in this order:
 
@@ -138,8 +143,8 @@ to approve a deployment to `prd`. Required reviewers can be added in `environmen
 
 ## 6. Check the result
 
-1. Run the preview from step 4 again. Only `Set secret` lines should remain, because GitHub never shows the value of a secret. Report
-   anything else.
+1. Run the preview from step 4 again. Only `Set secret` and `Update GitHub environment` lines should remain: Kite writes those again
+   on every run. Every role should be `Unchanged`. Report anything else.
 2. Compare `gh api repos/<owner>/<name>/environments --jq '.environments[].name'` with the environments in the config.
 3. Only when GitHub Actions will apply platform changes: guide the user through the one-time setup in
    `.tmp/docs/consumers/workflows/platform-flow.md`. They grant the permission and store the tokens themselves, **before** the pull

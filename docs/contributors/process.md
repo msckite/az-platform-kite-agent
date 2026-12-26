@@ -107,7 +107,7 @@ the label file. Do not rename the `status:` labels: the workflow builds their na
 | [issue-status-labels.yml](../../.github/workflows/issue-status-labels.yml) | Issue status changed | Sets the matching `status:` label and removes the others. |
 | | Branch created with an issue number, such as `agent/1-process-docs` | Moves an open issue in Backlog or Todo to In progress. |
 | | Started by hand | Syncs the label of every issue. |
-| [human-approval.yaml](../../.github/workflows/human-approval.yaml) | Pull request opened or pushed, review submitted or dismissed | Sets the commit status `human-approval`: `success` only with an approval of a human with write access on the latest commit. The ruleset requires it, see [rulesets.md](./rulesets.md). |
+| [human-approval.yaml](../../.github/workflows/human-approval.yaml) | Review submitted or dismissed | Sets the commit status `human-approval`: `success` only with an approval of a human with write access on the latest commit. Until then the merge is blocked. The ruleset requires it, see [rulesets.md](./rulesets.md). |
 
 GitHub does not guarantee that every status change starts the workflow. If a label is out of date, sync all issues:
 

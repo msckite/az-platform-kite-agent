@@ -9,14 +9,12 @@ name: Human Approval
 # status keeps one state per commit (the newest wins). An older failed run of a check with the same name
 # would keep blocking the pull request after the approval. The job checks out nothing, so no code of the
 # pull request is run, and the App has no statuses permission, so it cannot set the status itself.
+#
+# It runs on reviews only. Until the first review of the latest commit the status is missing, and the
+# ruleset blocks the merge then too. Do not add `pull_request_target`: GitHub restricts it on public
+# repositories, and the workflow does not need it.
 
 on:
-  pull_request_target:
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - ready_for_review
   pull_request_review:
     types:
       - submitted

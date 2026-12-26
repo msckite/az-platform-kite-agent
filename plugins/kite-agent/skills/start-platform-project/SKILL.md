@@ -151,8 +151,9 @@ to approve a deployment to `prd`. Required reviewers can be added in `environmen
    New-PlatformWorkflow -WorkflowType <type> -WhatIf
    ```
 
-   **Say this before they choose `infra`, `both` or `all`:** it comes with a sample that creates a storage account, and merging the pull
-   request deploys it, with GitHub Flow straight to `prd`. Replace the sample first, or agree that it may be deployed.
+   **Say this before they choose `infra`, `both` or `all`:** it comes with a sample that creates a storage account. Opening the
+   pull request already deploys it to `dev`, and merging deploys it to `prd` with GitHub Flow or `stg` with Release Flow. Replace the
+   sample first, or let the user agree that it is deployed.
 5. Open the pull request after a yes, and recommend a ruleset that requires a pull request on the default branch.
 
 End with what is set up, what you did not check and what is left for the user.

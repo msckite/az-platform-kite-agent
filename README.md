@@ -25,14 +25,10 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 
 | Plugin | What it does | Install |
 | ------ | ------------ | ------- |
-| [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. For any GitHub repository. | `/plugin install kite-workflow@msckite` |
+| [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
 | `kite-agent` | Knows the `MSCKite.Azure.Platform` module and helps you start a platform project. | _Planned_ |
 
-Add the marketplace once, before you install a plugin:
-
-```text
-/plugin marketplace add msckite/az-platform-kite-agent
-```
+The plugins come from the marketplace `msckite/az-platform-kite-agent`, which you add once before you install the first one.
 
 ## Status
 

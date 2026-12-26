@@ -25,7 +25,7 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 
 | Plugin&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does | Install |
 | ------ | ------------ | ------- |
-| [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. Syncs the issue labels after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
+| [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. Sets up the issue workflow and the labels in a repository after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
 | `kite-agent` | Knows the `MSCKite.Azure.Platform` module and helps you start a platform project. | _Planned_ |
 
 The plugins come from the marketplace `msckite/az-platform-kite-agent`, which you add once before you install the first one.
@@ -42,6 +42,7 @@ The plugins come from the marketplace `msckite/az-platform-kite-agent`, which yo
 | Agent token script (run as the GitHub App) | Done, see [GitHub App setup](./docs/contributors/github-app-setup.md#let-claude-code-use-the-app) |
 | Issue form and pull request template | Done, see [process](./docs/contributors/process.md#the-issue-is-the-source-of-truth) |
 | Label sync (skill `sync-labels`) | Done, see [process](./docs/contributors/process.md#sync-the-labels) |
+| Issue workflow setup (skill `setup-issue-workflow`) | Done, see [the plugin README](./plugins/kite-workflow/README.md#set-up-the-issue-workflow) |
 | Plugin `kite-workflow` | First version, see [its README](./plugins/kite-workflow/README.md) |
 | Plugin `kite-agent` | Planned |
 

@@ -67,4 +67,5 @@ pwsh -NoProfile -File "<skill folder>/scripts/Sync-Labels.ps1" -Delete "invalid|
 ## Status labels
 
 The labels that start with `status:` mirror the issue status through the workflow `.github/workflows/issue-status-labels.yml`.
-Without that workflow they never change, so the script skips them. Do not add the workflow as part of a label sync.
+Without that workflow they never change, so the script skips them. Do not add the workflow as part of a label
+sync. Tell the user that the skill `setup-issue-workflow` can add it, and that a new sync then includes these labels.

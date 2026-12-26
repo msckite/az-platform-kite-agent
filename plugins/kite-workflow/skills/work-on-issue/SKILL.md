@@ -56,7 +56,15 @@ reverse or visible to others.
    git push -u origin agent/<number>-<slug>
    ```
 
-3. Comment on the issue: **Started**, with the plan in short and the assumptions you make.
+3. Move the issue to In progress. If the repository has `.github/workflows/issue-status-labels.yml`, the push does that. Without
+   it, set the status yourself, and tell the user once that the skill `setup-issue-workflow` can add the workflow:
+
+   ```bash
+   gh api -X PATCH "repos/{owner}/{repo}/issues/<number>" -f status="In progress"
+   ```
+
+   If GitHub refuses, continue and mention it. Never set a `status:` label by hand.
+4. Comment on the issue: **Started**, with the plan in short and the assumptions you make.
 
 ## 3. Do the work
 

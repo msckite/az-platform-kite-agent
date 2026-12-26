@@ -1,7 +1,7 @@
 # MSCKite™ Workflow
 
 `kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request, and
-sync the issue labels of a repository.
+sets up the issue workflow and the labels in a repository.
 **AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.
 
 ## Install
@@ -24,6 +24,30 @@ claude plugin install kite-workflow@msckite
 
 This installs it for all your repositories. Add `--scope local` for this repository only. Start a new Claude Code session afterwards.
 
+## Set up the issue workflow
+
+Do this once for every repository, also for a new one. Ask Claude to set up the issue workflow or type:
+
+```text
+/kite-workflow:setup-issue-workflow
+```
+
+1. Claude shows what is missing, and opens a pull request with the files after your approval. You need to be an administrator of
+   the repository.
+2. Review and merge the pull request.
+3. Tell Claude that you merged it. It then offers to sync the labels.
+
+| File | What it is for |
+| ---- | -------------- |
+| `.github/workflows/issue-status-labels.yml` | Mirrors the issue status in a `status:` label and moves an issue to In progress when its branch is pushed. |
+| `.github/ISSUE_TEMPLATE/01-agent-task.yml` | Issue form for a goal, a plan and a smoke test. |
+| `.github/pull_request_template.md` | Pull request template with the smoke test and a checklist. |
+
+Files that you already have are never changed. Claude also offers to delete merged branches automatically and, if you ask for it, to
+protect
+your branches so that every merge needs the approval of a human. That applies to everyone, and only branches named `agent/**` still
+accept a direct push.
+
 ## Use
 
 Ask Claude to work on an issue, or start the skill yourself:
@@ -35,6 +59,7 @@ Ask Claude to work on an issue, or start the skill yourself:
 | Skill&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
 | ----- | ------------ |
 | `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
+| `setup-issue-workflow` | Adds the missing files through a pull request and offers the settings that the workflow needs, after your approval. Needs PowerShell 7.2 or later. |
 | `sync-labels` | Compares the issue labels of your repository with a label file, shows what would change and syncs them after your approval. Needs [PowerShell 7.2](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) or later. |
 
 To sync the labels, ask Claude to do it or type:
@@ -50,6 +75,7 @@ It uses a [default label set](./skills/sync-labels/assets/github-labels.jsonc). 
 
 - **The start.** The agent only starts when the issue has your approval label, such as `approved`. Without such a label in the
   repository, it asks you for a go in the chat.
+- **The setup.** The agent shows what is missing first and applies only the parts you approve.
 - **Every label change.** The agent shows a preview first and changes only what you approve. It deletes a label only when you ask for
   that label.
 - **The merge.** The agent never approves or merges a pull request.
@@ -57,7 +83,8 @@ It uses a [default label set](./skills/sync-labels/assets/github-labels.jsonc). 
 The rules in your repository's `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` go before the rules of this plugin.
 
 > [!IMPORTANT]
-> The plugin gives instructions to the agent. It does not enforce them. Protect your default branch with a
+> The plugin gives instructions to the agent. It does not enforce them. Ask Claude to set up the issue workflow with merge protection, or
+> protect your default branch with your own
 > [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
 > that requires a pull request and an approval.
 

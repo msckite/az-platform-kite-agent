@@ -47,36 +47,7 @@ $script:DefaultLabelFile = Join-Path -Path $PSScriptRoot -ChildPath '../assets/g
 # Labels of release-please. Releases break without them.
 $script:ManagedPattern = '^autorelease: '
 
-function Invoke-Gh {
-    param(
-        [Parameter(Mandatory)]
-        [string[]]$Arguments,
-
-        [string]$InputText,
-
-        [switch]$AllowNotFound
-    )
-
-    # gh writes UTF-8. Without this, Windows consoles garble emoji in label names.
-    $encoding = [Console]::OutputEncoding
-    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-    $OutputEncoding = [Text.UTF8Encoding]::new($false)
-    $PSNativeCommandUseErrorActionPreference = $false
-    try {
-        $all = if ($InputText) { $InputText | gh @Arguments 2>&1 } else { gh @Arguments 2>&1 }
-        $exitCode = $LASTEXITCODE
-    } finally {
-        [Console]::OutputEncoding = $encoding
-    }
-
-    $errorText = ($all | Where-Object { $_ -is [Management.Automation.ErrorRecord] }) -join ' '
-    if ($exitCode -ne 0) {
-        if ($AllowNotFound -and $errorText -match 'HTTP 404') { return $null }
-        throw "gh $($Arguments[0]) failed: $errorText"
-    }
-
-    $all | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] }
-}
+. ([IO.Path]::Combine($PSScriptRoot, '..', '..', '..', 'scripts', 'Invoke-Gh.ps1'))
 
 function ConvertTo-LabelRecord {
     param($Label)
@@ -337,7 +308,7 @@ function Format-LabelPlan {
         "Look-alikes: '$($item.Name)' in the label file and '$($item.Lookalikes -join "', '")' in the repository. A rename is not possible, so the look-alikes are kept."
     }
     if ($Plan.Skipped.Count -gt 0) {
-        "Skipped: $($Plan.Skipped.Count) status labels, because the repository has no $script:StatusWorkflow that keeps them up to date."
+        "Skipped: $($Plan.Skipped.Count) status labels, because the repository has no $script:StatusWorkflow that keeps them up to date. The skill setup-issue-workflow can add it."
     }
     if ($Plan.Offered.Count -gt 0) {
         "Can be deleted, GitHub defaults that nothing uses: $($Plan.Offered.Name -join ' | ')"

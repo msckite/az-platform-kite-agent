@@ -20,10 +20,10 @@ Rulesets are how GitHub enforces the [human-in-the-loop process](./process.md). 
 | `protect-non-agent-branches` | All branches except `agent/**` | Pull request required, 1 approval, the commit status `human-approval`, stale reviews dismissed on push, review threads resolved, **squash merge only** | Repository admins, through a pull request only |
 | `protect-default-branch` | The default branch (`main`) | Block deletion, block force-push | None |
 
-The definitions are in [templates/github/rulesets](../../templates/github/rulesets):
+The definitions are in [plugins/kite-workflow/skills/setup-issue-workflow/assets/rulesets](../../plugins/kite-workflow/skills/setup-issue-workflow/assets/rulesets):
 
-- [protect-non-agent-branches.json](../../templates/github/rulesets/protect-non-agent-branches.json)
-- [protect-default-branch.json](../../templates/github/rulesets/protect-default-branch.json)
+- [protect-non-agent-branches.json](../../plugins/kite-workflow/skills/setup-issue-workflow/assets/rulesets/protect-non-agent-branches.json)
+- [protect-default-branch.json](../../plugins/kite-workflow/skills/setup-issue-workflow/assets/rulesets/protect-default-branch.json)
 
 ## Why the agent needs no bypass
 
@@ -61,12 +61,15 @@ The definitions are in [templates/github/rulesets](../../templates/github/rulese
 
 ## Create the rulesets
 
-Run these from the repository root, replacing the owner and repository. They need admin permission on the repository.
+In another repository, ask the agent to set up the issue workflow with merge protection. The skill `setup-issue-workflow` of the plugin
+[`kite-workflow`](../../plugins/kite-workflow/README.md) adds the workflow first and then these rulesets, after your approval.
+
+To do it by hand, run these from the repository root, replacing the owner and repository. They need admin permission on the repository.
 
 ```powershell
 $repo = 'msckite/az-platform-kite-agent'
-gh api -X POST "repos/$repo/rulesets" --input ./templates/github/rulesets/protect-non-agent-branches.json
-gh api -X POST "repos/$repo/rulesets" --input ./templates/github/rulesets/protect-default-branch.json
+gh api -X POST "repos/$repo/rulesets" --input ./plugins/kite-workflow/skills/setup-issue-workflow/assets/rulesets/protect-non-agent-branches.json
+gh api -X POST "repos/$repo/rulesets" --input ./plugins/kite-workflow/skills/setup-issue-workflow/assets/rulesets/protect-default-branch.json
 ```
 
 To change a ruleset, send the whole definition with `PUT repos/$repo/rulesets/<id>`. List the ids with

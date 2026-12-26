@@ -11,7 +11,7 @@ _Lighter Work. Higher Impact._
 
 Two things in one repository:
 
-1. **The Kite Agent**: a Claude Code plugin that knows the
+1. **Claude Code plugins**, see [the plugins](#plugins). The Kite Agent is the plugin that knows the
    [`MSCKite.Azure.Platform`](https://www.powershellgallery.com/packages/MSCKite.Azure.Platform) PowerShell module, its goals,
    principles and governance, so people can start their own platform projects smoothly. _(planned)_
 2. **A human-in-the-loop way of working** with coding agents (Claude Code first, GitHub Copilot later), built on
@@ -20,6 +20,19 @@ Two things in one repository:
 > **AI supports, humans decide.** Agents research, propose and execute; humans approve every plan and every merge.
 
 See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
+
+## Plugins
+
+| Plugin | What it does | Install |
+| ------ | ------------ | ------- |
+| [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. For any GitHub repository. | `/plugin install kite-workflow@msckite` |
+| `kite-agent` | Knows the `MSCKite.Azure.Platform` module and helps you start a platform project. | _Planned_ |
+
+Add the marketplace once, before you install a plugin:
+
+```text
+/plugin marketplace add msckite/az-platform-kite-agent
+```
 
 ## Status
 
@@ -33,7 +46,8 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 | Agent token script (run as the GitHub App) | Done, see [GitHub App setup](./docs/contributors/github-app-setup.md#let-claude-code-use-the-app) |
 | Issue form and pull request template | Done, see [process](./docs/contributors/process.md#the-issue-is-the-source-of-truth) |
 | Label sync script | Done, see [process](./docs/contributors/process.md#sync-the-labels) |
-| Kite Agent plugin | Planned |
+| Plugin `kite-workflow` | First version, see [its README](./plugins/kite-workflow/README.md) |
+| Plugin `kite-agent` | Planned |
 
 ## License
 

@@ -1,0 +1,14 @@
+{
+  "name": "msckite",
+  "description": "MSCKite™ plugins for working with coding agents: agents execute, humans decide",
+  "owner": {
+    "name": "MSCKite™"
+  },
+  "plugins": [
+    {
+      "name": "kite-workflow",
+      "source": "./plugins/kite-workflow",
+      "description": "Work on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue"
+    }
+  ]
+}

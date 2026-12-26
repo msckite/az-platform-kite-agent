@@ -1,0 +1,51 @@
+# MSCKite™ Workflow
+
+`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request. **AI supports, humans
+decide:** a human approves the start and the merge, and the agent does the work in between.
+
+## Install
+
+```text
+/plugin marketplace add msckite/az-platform-kite-agent
+/plugin install kite-workflow@msckite
+```
+
+You need [Git](https://git-scm.com/) and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
+
+## Use
+
+Ask Claude to work on an issue, or start the skill yourself:
+
+```text
+/kite-workflow:work-on-issue 12
+```
+
+| Skill | What it does |
+| ----- | ------------ |
+| `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
+
+## What you decide
+
+- **The start.** The agent only starts when the issue has your approval label, such as `approved`. Without such a label in the
+  repository, it asks you for a go in the chat.
+- **The merge.** The agent never approves or merges a pull request.
+
+The rules in your repository's `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` go before the rules of this plugin.
+
+> [!IMPORTANT]
+> The plugin gives instructions to the agent. It does not enforce them. Protect your default branch with a
+> [ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+> that requires a pull request and an approval.
+
+The agent uses the GitHub login that is active. If that is your own login, you can't approve the pull requests it opens. To
+avoid that, let the agent work as a GitHub App, see
+[GitHub App setup](https://github.com/msckite/az-platform-kite-agent/blob/main/docs/contributors/github-app-setup.md).
+
+## Update
+
+Automatic updates are off by default. Turn them on under **Marketplaces** in `/plugin`, or update by hand:
+
+```bash
+claude plugin marketplace update msckite
+claude plugin update kite-workflow@msckite
+```

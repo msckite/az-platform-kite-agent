@@ -23,7 +23,7 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 
 ## Plugins
 
-| Plugin | What it does | Install |
+| Plugin&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does | Install |
 | ------ | ------------ | ------- |
 | [`kite-workflow`](./plugins/kite-workflow/README.md) | Works on a GitHub issue from approval to merged pull request, with progress and test evidence in the issue. Syncs the issue labels after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
 | `kite-agent` | Knows the `MSCKite.Azure.Platform` module and helps you start a platform project. | _Planned_ |

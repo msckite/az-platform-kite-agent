@@ -62,7 +62,7 @@ Approve the issue, for example with the label `approved :+1:`. Then ask Claude t
 /kite-workflow:work-on-issue 12
 ```
 
-| Skill&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What it does |
+| Skill | What it does |
 | ----- | ------------ |
 | `create-issue` | Researches what you need, proposes a plan and creates the issue after you agree. It follows the issue form of your repository. |
 | `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |

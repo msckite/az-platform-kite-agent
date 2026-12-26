@@ -11,6 +11,7 @@ This is the default way of working in this repository. It also serves as the sta
 - [Lifecycle](#lifecycle)
 - [The two human gates](#the-two-human-gates)
 - [Issue status](#issue-status)
+- [Progress comments](#progress-comments)
 - [Labels](#labels)
 - [Automation](#automation)
 - [After a merge](#after-a-merge)
@@ -42,9 +43,10 @@ flowchart LR
 | 3 | Human | Reviews the plan. The agent adjusts it until it is approved. |
 | 4 | Agent | Creates a GitHub issue from the issue form with the approved plan. It starts in Backlog. |
 | 5 | Human | **Gate 1.** Sets the label `approved :+1:`, manually or by asking the agent to do it in the current chat. |
-| 6 | Agent | Creates the branch and pushes it right away, still empty. That moves the issue to In progress. Then does the work and reports back. |
-| 7 | Agent | Offers a smoke test script, opens a pull request that closes the issue and requests the review. The issue moves to In review. |
+| 6 | Agent | Creates the branch and pushes it right away, still empty. That moves the issue to In progress. Comments on the issue that work has started, and does the work. |
+| 7 | Agent | Runs the smoke test, opens a pull request that closes the issue, requests the review and comments with the result. The issue moves to In review. |
 | 8 | Human | **Gate 2.** Reviews the pull request and squash-merges it. The issue moves to Done. |
+| 9 | Agent | Cleans up, runs the smoke test again on the default branch and comments with the result. See [After a merge](#after-a-merge). |
 
 ## The two human gates
 
@@ -81,6 +83,18 @@ gh api -X PATCH repos/<owner>/<repo>/issues/<number> -f status=Todo
 ```
 
 The status says where the work is, not whether it may start: that is the label `approved :+1:`.
+
+## Progress comments
+
+The agent comments on the issue at three moments, so the team can follow the work without the chat:
+
+| Moment | Content |
+| ------ | ------- |
+| Start, after the branch is pushed | The plan in short and the assumptions the agent makes. |
+| In review, right after the pull request is opened | The link to the pull request and the first smoke test result. |
+| Done, after the merge | The second smoke test result, and what is left to do, if anything. |
+
+Keep them short. A question is always a separate comment, together with the label `needs input :speech_balloon:`.
 
 ## Labels
 
@@ -126,7 +140,8 @@ When a human tells the agent that a pull request is merged, the agent:
 3. Confirms the remote branch is gone (`git ls-remote --heads origin <branch>` shows nothing).
 4. Checks the issue: it is closed, its status is Done and its only status label is `status: done`. It corrects the status, or
    starts the label workflow, when that is not the case, and says so.
-5. Proposes the next step from the open issues, those with `approved :+1:` first.
+5. Runs the smoke test again on the updated default branch and comments with the result, see [Smoke tests](#smoke-tests).
+6. Proposes the next step from the open issues, those with `approved :+1:` first.
 
 ## The issue is the source of truth
 
@@ -193,3 +208,19 @@ rename, because `Set-GitHubLabels` matches labels by name and would delete the o
 
 Every change comes with a smoke test a human can run to prove the change behaves as expected. The agent states the command and
 the expected result in the issue and in the pull request. Write it in PowerShell and avoid Unix tools such as `grep`: humans run it in a PowerShell session. Prefer a small script over a description.
+
+The agent runs the smoke test twice and posts both results on the issue as [progress comments](#progress-comments):
+
+| Run | Why | When it fails |
+| --- | --- | ------------- |
+| On the branch, before it requests the review | The reviewer sees evidence before approving. | The agent fixes the problem first and does not request the review. |
+| On the default branch, after the merge | Proves that the merged result works. | The agent reports it on the issue and asks the human whether to reopen the issue or create a follow-up. |
+
+A smoke test result contains:
+
+- The commit it ran on, and whether that was before or after the merge.
+- For every check the expected value, the actual value and whether it passed.
+- What was not tested, and why. Some checks only work at one moment: the merge state of a pull request, for example, can't be
+  read after the merge. Run those in time.
+
+Report what the command returned, also when it is not what was expected. Never include secrets or tokens in the output.

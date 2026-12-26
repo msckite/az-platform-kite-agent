@@ -35,7 +35,7 @@ is normal; the bot's page is [github.com/apps/msckite-agent](https://github.com/
 - Create an issue from the issue form with the approved plan.
 - Set the label `needs input :speech_balloon:` while it waits for an answer, and remove it afterwards.
 - For an approved issue, without asking again: create the branch `agent/<issue-number>-<slug>`, commit, push, comment on the issue, open the pull request and request the review.
-- Offer a smoke test with every change.
+- Run the smoke test of every change and post the result on the issue.
 
 ## What the agent may not do
 

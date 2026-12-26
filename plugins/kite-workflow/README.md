@@ -1,16 +1,27 @@
 # MSCKite™ Workflow
 
-`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request. **AI supports, humans
-decide:** a human approves the start and the merge, and the agent does the work in between.
+`kite-workflow` is a Claude Code plugin that lets an agent work on a GitHub issue from approval to merged pull request.
+**AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.
 
 ## Install
 
-```text
-/plugin marketplace add msckite/az-platform-kite-agent
-/plugin install kite-workflow@msckite
+You need [Git](https://git-scm.com/) and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
+
+**In VS Code**, in the Claude Code panel:
+
+1. Type `/plugin` on its own and press Enter. The panel does not run the longer `/plugin ...` commands.
+2. On the **Marketplaces** tab, add `msckite/az-platform-kite-agent`.
+3. On the **Plugins** tab, search for `kite-workflow` and select **Install**.
+4. Choose **Install for you** to use it in all your repositories, or **Install locally** for this repository only.
+
+**In a terminal**:
+
+```bash
+claude plugin marketplace add msckite/az-platform-kite-agent
+claude plugin install kite-workflow@msckite
 ```
 
-You need [Git](https://git-scm.com/) and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
+This installs it for all your repositories. Add `--scope local` for this repository only. Start a new Claude Code session afterwards.
 
 ## Use
 
@@ -43,7 +54,8 @@ avoid that, let the agent work as a GitHub App, see
 
 ## Update
 
-Automatic updates are off by default. Turn them on under **Marketplaces** in `/plugin`, or update by hand:
+Automatic updates are off by default. Turn them on under **Marketplaces** in `/plugin`, or update by hand in a terminal and start a
+new session:
 
 ```bash
 claude plugin marketplace update msckite

@@ -1,5 +1,5 @@
-// Default label set for the Kite Agent HITL process. Copy and customize, then run:
-// Set-GitHubLabels -LabelFilePath ./github-labels.jsonc -Owner <owner> -Repository <repo>
+// Default label set for the Kite Agent HITL process. To use your own set, copy this file to .github/github-labels.jsonc in your
+// repository and change it there. The sync-labels skill of the kite-workflow plugin uses that copy instead of this file.
 // The "status: " labels mirror the issue status and are set by .github/workflows/issue-status-labels.yml. Keep their names:
 // the workflow builds them from the status.
 {

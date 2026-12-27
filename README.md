@@ -23,10 +23,10 @@ See [AGENTS.md](./AGENTS.md) for the rules agents follow here.
 
 ## Plugins
 
-| Plugin | What it does | Install |
-| ------ | ------------ | ------- |
-| [`kite-workflow`](./plugins/kite-workflow/README.md) | Creates GitHub issues with a plan you agreed on and works on them from approval to merged pull request, with progress and test evidence in the issue. Sets up the issue workflow and the labels in a repository after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
-| [`kite-agent`](./plugins/kite-agent/README.md) | Helps you start and upgrade an Azure platform project with the `MSCKite.Azure.Platform` module: checks what you need, explains the choices, changes the config and previews the result. You apply it yourself. | [Install steps](./plugins/kite-agent/README.md#install) |
+| Plugin | Version | What it does | Install |
+| ------ | ------- | ------------ | ------- |
+| [`kite-workflow`](./plugins/kite-workflow/README.md) | [![kite-workflow version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsckite%2Faz-platform-kite-agent%2Fmain%2Fplugins%2Fkite-workflow%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&prefix=v)](./plugins/kite-workflow/.claude-plugin/plugin.json) | Creates GitHub issues with a plan you agreed on and works on them from approval to merged pull request, with progress and test evidence in the issue. Sets up the issue workflow and the labels in a repository after your approval. For any GitHub repository. | [Install steps](./plugins/kite-workflow/README.md#install) |
+| [`kite-agent`](./plugins/kite-agent/README.md) | [![kite-agent version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsckite%2Faz-platform-kite-agent%2Fmain%2Fplugins%2Fkite-agent%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&prefix=v)](./plugins/kite-agent/.claude-plugin/plugin.json) | Helps you start and upgrade an Azure platform project with the `MSCKite.Azure.Platform` module: checks what you need, explains the choices, changes the config and previews the result. You apply it yourself. | [Install steps](./plugins/kite-agent/README.md#install) |
 
 The plugins come from the marketplace `msckite/az-platform-kite-agent`, which you add once before you install the first one.
 

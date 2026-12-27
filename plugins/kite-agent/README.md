@@ -1,5 +1,7 @@
 # MSCKite™ Kite Agent
 
+[![kite-agent version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsckite%2Faz-platform-kite-agent%2Fmain%2Fplugins%2Fkite-agent%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&prefix=v)](./.claude-plugin/plugin.json)
+
 `kite-agent` is a Claude Code plugin that helps you start and upgrade an Azure platform project with the
 [`MSCKite.Azure.Platform`](https://www.powershellgallery.com/packages/MSCKite.Azure.Platform) PowerShell module. It takes you from an
 empty repository to a config you understand and a preview of what it creates, and later to a newer version of the module.

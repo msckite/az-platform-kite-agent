@@ -148,6 +148,9 @@ the App (for example while the vault is not set up) fails instead of using your 
 > and `gh pr merge --squash` was rejected with "the base branch policy prohibits the merge", so the ruleset stops the App from
 > merging. The JWT and `-WhatIf` run are also covered offline by `Invoke-Pester ./scripts/tests`. Verified on 2026-11-01 (issue #15): the Claude desktop app
 > acting as the bot, and GitHub rejecting the bot's approval of its own pull request (`Can not approve your own pull request`).
+> Verified on 2026-12-27 ([az-platform-kite issue #132](https://github.com/msckite/az-platform-kite/issues/132)):
+> GitHub accepts a push to an `agent/**` branch without a workflow change, and rejects one that changes a file
+> in `.github/workflows`, because the App has no Workflows permission.
 
 > [!IMPORTANT]
 > An approval by the App counts toward the required review of the ruleset: the App needs Pull requests write to open pull

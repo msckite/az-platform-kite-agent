@@ -1,8 +1,8 @@
 {
   "name": "kite-agent",
   "displayName": "MSCKite™ Kite Agent",
-  "version": "0.1.0",
-  "description": "Start an Azure platform project with the MSCKite.Azure.Platform PowerShell module: check what you need, choose the setup, create the config and preview it before you apply anything",
+  "version": "0.2.0",
+  "description": "Start and upgrade an Azure platform project with the MSCKite.Azure.Platform PowerShell module: create or update the config and preview it before you apply anything",
   "author": {
     "name": "MSCKite™"
   },

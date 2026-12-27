@@ -13,7 +13,7 @@
     {
       "name": "kite-agent",
       "source": "./plugins/kite-agent",
-      "description": "Start an Azure platform project with the MSCKite.Azure.Platform PowerShell module, from the first checks to a config and a preview"
+      "description": "Start and upgrade an Azure platform project with the MSCKite.Azure.Platform PowerShell module, with a preview before you apply anything"
     }
   ]
 }

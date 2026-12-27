@@ -6,7 +6,7 @@ plugin, which helps people use the `MSCKite.Azure.Platform` PowerShell module. I
 source of rules. `CLAUDE.md` and other tool adapters point here.
 
 > [!NOTE]
-> The working process is in use and the `kite-workflow` plugin contains it. The `kite-agent` plugin has its first skill.
+> The working process is in use and the `kite-workflow` plugin contains it. The `kite-agent` plugin has skills to start and to upgrade a platform project.
 
 ## Principles
 

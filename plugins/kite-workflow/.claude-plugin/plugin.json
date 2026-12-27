@@ -1,7 +1,7 @@
 {
   "name": "kite-workflow",
   "displayName": "MSCKite™ Workflow",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Create GitHub issues with an agreed plan and work on them from approval to merged pull request, with progress and test evidence in the issue, and set up the issue workflow and the labels in a repository",
   "author": {
     "name": "MSCKite™"

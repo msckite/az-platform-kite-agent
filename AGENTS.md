@@ -81,7 +81,7 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
   a test compares them.
 - The skills of `kite-agent` work with a module that changes fast. Let them read the documentation of the version in use instead of
   holding a copy, and never let them apply changes in Azure or Entra ID.
-- Add every plugin to the table in the README, and run `claude plugin validate <path> --strict` on the root and on the plugin.
+- Add every plugin to the table in the README, with its version badge there and in its own README, and run `claude plugin validate <path> --strict` on the root and on the plugin.
 
 ## Repository map
 

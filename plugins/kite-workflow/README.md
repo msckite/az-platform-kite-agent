@@ -1,5 +1,7 @@
 # MSCKite™ Workflow
 
+[![kite-workflow version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsckite%2Faz-platform-kite-agent%2Fmain%2Fplugins%2Fkite-workflow%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&prefix=v)](./.claude-plugin/plugin.json)
+
 `kite-workflow` is a Claude Code plugin that lets an agent write a GitHub issue with you and work on it from approval to merged
 pull request. It also sets up the issue workflow and the labels in a repository.
 **AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.

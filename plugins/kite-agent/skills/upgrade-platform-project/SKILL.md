@@ -29,7 +29,7 @@ Change nothing in the repository in this step.
 | Check | How |
 | ----- | --- |
 | Current version | `kiteVersion` in `config/global-config.jsonc` on the updated default branch. |
-| Newest version | `Find-PSResource MSCKite.Azure.Platform` and `gh release list -R msckite/az-platform-kite`. |
+| Newest version | `Find-PSResource MSCKite.Azure.Platform -Repository PSGallery` and `gh release list -R msckite/az-platform-kite`. |
 | Sign-ins | `Get-PlatformContext -All`. Ask whether the tenant, subscription and GitHub account are the right ones. |
 | Working tree | `git status`. Ask what to do with changes that are not committed. |
 | Who applies | With `.github/workflows/platform-cd.yml`, a merge applies the platform. Without it, the user applies it from their computer. |
@@ -39,7 +39,7 @@ Change nothing in the repository in this step.
   that pinning is part of the upgrade.
 - **Nothing newer**: say so and stop.
 
-Both versions of the module are needed. Propose `Install-PSResource MSCKite.Azure.Platform -Version <version>` for each one that is
+Both versions of the module are needed. Propose `Install-PSResource MSCKite.Azure.Platform -Version <version> -Repository PSGallery` for each one that is
 missing, and install only after a yes. Then download the files of both releases with the target module. In the commands, `<old>` is
 the current version and `<new>` the target:
 

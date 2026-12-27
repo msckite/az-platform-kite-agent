@@ -34,13 +34,13 @@ Change nothing in this step. Show the result as a short table with what is missi
 
 | Check | How |
 | ----- | --- |
-| Module | `Get-Module -ListAvailable MSCKite.Azure.Platform` and `Find-PSResource MSCKite.Azure.Platform`. This skill needs version 8 or later. |
+| Module | `Get-Module -ListAvailable MSCKite.Azure.Platform` and `Find-PSResource MSCKite.Azure.Platform -Repository PSGallery`. This skill needs version 8 or later. |
 | Sign-ins | `Get-PlatformContext -All`. Show the tenant, the subscription and the GitHub account, and ask whether they are the right ones. |
 | Repository | `gh repo view --json nameWithOwner,visibility,viewerPermission,defaultBranchRef`. The user needs the permission `ADMIN`. |
 | GitHub plan | Only for a private repository. It needs GitHub Pro, Team or Enterprise on the account that owns it. For an organization: `gh api orgs/<owner> --jq .plan.name`. Without an answer, ask the user. |
 | First commit | A repository without commits has no default branch, so no pull request is possible. Offer to make the first commit with a README. |
 
-- When the module is missing or too old, propose `Install-PSResource MSCKite.Azure.Platform` and install it only after a yes. If the
+- When the module is missing or too old, propose `Install-PSResource MSCKite.Azure.Platform -Repository PSGallery` and install it only after a yes. If the
   config exists, use the version in its `kiteVersion`: upgrading is the job of the skill `upgrade-platform-project`.
 - The user signs in themselves with `Connect-AzAccount` and `gh auth login`.
 - Tell the user which rights `Set-Platform` needs: Owner on the subscriptions (or Contributor with User Access Administrator),

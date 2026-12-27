@@ -93,8 +93,10 @@ Work on a branch, not on the default branch.
 2. Make the changes of the guides to the files in `config/`, the oldest guide first. Keep comments, values and every `${...}`. Change
    only what a guide asks for, and ask when you can't tell how a guide applies to their config.
 3. Set each `templateVersion` to the one in the same file under `.tmp/<new>/templates/config`.
-4. Change scripts of the repository that the guides affect, such as ones that call a renamed command or read a renamed property.
-5. Check the config against the new schemas:
+4. Point every `$schema` link to a schema of Kite at the target, `refs/tags/v<new>`, also one that points to `main`. That way an editor
+   checks the config against the version you use.
+5. Change scripts of the repository that the guides affect, such as ones that call a renamed command or read a renamed property.
+6. Check the config against the new schemas:
 
    ```powershell
    foreach ($file in Get-ChildItem ./config -Recurse -Filter *.jsonc) {

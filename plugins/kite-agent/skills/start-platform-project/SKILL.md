@@ -1,6 +1,6 @@
 ---
 name: start-platform-project
-description: Guides the user in starting an Azure platform project with the MSCKite.Azure.Platform PowerShell module (Azure Platform Kite), from the first checks and choices to a config and a preview with Set-Platform -WhatIf. The user applies it. Use when the user asks to start, set up or continue setting up a platform project, environments or a config with Kite in a repository. Not for upgrading to a newer Kite version, Azure DevOps, or writing Bicep or application code.
+description: Guides the user in starting an Azure platform project with the MSCKite.Azure.Platform PowerShell module (Azure Platform Kite), from the first checks and choices to a config and a preview with Set-Platform -WhatIf. The user applies it. Use when the user asks to start, set up or continue setting up a platform project, environments or a config with Kite in a repository. Not for upgrading to a newer Kite version (use upgrade-platform-project), Azure DevOps, or writing Bicep or application code.
 argument-hint: "[what the platform is for]"
 ---
 
@@ -41,7 +41,7 @@ Change nothing in this step. Show the result as a short table with what is missi
 | First commit | A repository without commits has no default branch, so no pull request is possible. Offer to make the first commit with a README. |
 
 - When the module is missing or too old, propose `Install-PSResource MSCKite.Azure.Platform` and install it only after a yes. If the
-  config exists, use the version in its `kiteVersion`: upgrading is another job.
+  config exists, use the version in its `kiteVersion`: upgrading is the job of the skill `upgrade-platform-project`.
 - The user signs in themselves with `Connect-AzAccount` and `gh auth login`.
 - Tell the user which rights `Set-Platform` needs: Owner on the subscriptions (or Contributor with User Access Administrator),
   permission to create security groups in Entra ID, and administrator of the GitHub repository. The preview does not prove that they

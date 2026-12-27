@@ -1,8 +1,8 @@
 # MSCKite™ Kite Agent
 
-`kite-agent` is a Claude Code plugin that helps you start an Azure platform project with the
+`kite-agent` is a Claude Code plugin that helps you start and upgrade an Azure platform project with the
 [`MSCKite.Azure.Platform`](https://www.powershellgallery.com/packages/MSCKite.Azure.Platform) PowerShell module. It takes you from an
-empty repository to a config you understand and a preview of what it creates.
+empty repository to a config you understand and a preview of what it creates, and later to a newer version of the module.
 **AI supports, humans decide:** the agent prepares everything, and you run the command that creates the resources.
 
 ## Before you start
@@ -54,11 +54,31 @@ Open your repository, tell Claude that you want to start a platform project, or 
 
 You can stop after any step and continue later in a new session.
 
+## Upgrade
+
+To move your project to a newer version of the module, ask Claude to upgrade Kite, or type:
+
+```text
+/kite-agent:upgrade-platform-project
+```
+
+| Step | Who | What happens |
+| ---- | --- | ------------ |
+| 1. Check | Agent | Compares your pinned version with the newest release. It installs a missing module version only after your approval. |
+| 2. Explain | Agent | Reads the upgrade guides and release notes in between, and says what they mean for your files. |
+| 3. Baseline | Agent | Previews your platform with the old version. |
+| 4. Change | Agent | Updates the pin, the config and the workflows on a branch, and keeps your own changes. |
+| 5. Compare | Agent | Previews with the new version and explains the differences, starting with the roles. |
+| 6. Apply | You | You merge the pull request. With platform workflows that applies the platform, otherwise you run `Set-Platform`. |
+| 7. Check the result | Agent | Previews once more and reports what is left. |
+
+It upgrades the files of Kite, not your Bicep or application code.
+
 ## What you decide
 
 - **Every choice and name.** The agent recommends, you decide.
-- **Creating the resources.** The agent only runs previews. You run `Set-Platform` yourself, because it creates access rights in Azure
-  and Entra ID.
+- **Creating and changing resources.** The agent only runs previews. You run `Set-Platform` yourself, or merge the pull request that
+  lets your pipeline do it, because it changes access rights in Azure and Entra ID.
 - **Tokens and permissions.** You create and store them yourself. Never paste a token in the chat.
 - **Pull requests.** The agent asks before it opens one, and never merges it.
 
@@ -66,8 +86,8 @@ You can stop after any step and continue later in a new session.
 > The plugin gives instructions to the agent. It does not enforce them. The agent uses your own sign-ins, so read a command before you
 > approve it.
 
-The agent reads the documentation of the module version you use. It doesn't upgrade an existing project to a newer version. For that, see
-the [upgrade path](https://github.com/msckite/az-platform-kite/blob/main/docs/consumers/upgrade-path/README.md) of the module.
+The agent reads the documentation of the module version you use, and for an upgrade the
+[upgrade path](https://github.com/msckite/az-platform-kite/blob/main/docs/consumers/upgrade-path/README.md) of the module.
 
 To work with GitHub issues and approvals as well, add the plugin [`kite-workflow`](../kite-workflow/README.md).
 

@@ -8,7 +8,8 @@ own sign-ins, and can't reach yours. **AI supports, humans decide:** you approve
 agent's pull requests.
 
 Only the machine account is supported, not the GitHub App. The repository has to belong to an organization that
-`msckite-agent` is a member of, or to the account itself. Each repository gets its own container and volumes.
+`msckite-agent` is a member of. A repository of a personal account does not work, also not one of `msckite-agent` itself.
+Each repository gets its own container and volumes.
 
 ## Before you start
 

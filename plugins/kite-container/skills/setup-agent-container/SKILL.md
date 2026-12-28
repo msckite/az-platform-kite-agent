@@ -19,6 +19,9 @@ from the root of the repository.
 ## 1. Inspect
 
 - The repository: `gh repo view --json nameWithOwner,defaultBranchRef`.
+- Stop when the repository belongs to a personal account, so when `gh api "repos/{owner}/{repo}" --jq .owner.type` returns
+  `User`. The container needs an organization that `msckite-agent` is a member of: an outside collaborator of a personal
+  account can't use a fine-grained token, and an owner is an administrator, which the isolation test refuses.
 - Stop when `.devcontainer/agent` exists. This skill does not change an existing agent container. To change its tools or
   paths, use the skill `change-agent-container`. To bring it up to the current version of this plugin, use the skill
   `upgrade-agent-container`.

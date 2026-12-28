@@ -35,6 +35,9 @@ The definitions are in [plugins/kite-workflow/skills/setup-issue-workflow/assets
   `human-approval` ([human-approval.yaml](../../.github/workflows/human-approval.yaml)), which passes only with an approval from
   a human with write access. Together with the agent rule not to approve, **nobody can merge their own work unreviewed**
   (except an admin who deliberately uses the bypass).
+- A machine account such as `msckite-agent` is a user for GitHub, not a bot. The workflow therefore ignores the logins in its
+  `agents` list. A repository where an agent uses another machine account has to add that login, and a repository that already has
+  the workflow has to update its copy.
 - It is a commit status, not the result of the workflow job: a commit status keeps one state per commit, so a failure from before
   the approval cannot keep blocking the pull request (a failed check run with the same name did, see issue #18).
 - The status is set when a review is submitted or dismissed. Before the first review, and after every new commit, it is missing and

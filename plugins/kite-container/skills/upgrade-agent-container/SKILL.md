@@ -1,6 +1,6 @@
 ---
 name: upgrade-agent-container
-description: Upgrades the agent container that a repository already has in .devcontainer/agent to the current version of this plugin, keeping the repository's own choices and local changes, through a pull request after the user approves. Use when the user asks to upgrade, update or refresh an agent container or its files. Not for setting up a new one, for adding or removing tools or paths on request, for the GitHub App, or for updating the plugin itself. Never start it as part of other work.
+description: Upgrades the agent container that a repository already has in .devcontainer/agent to the current version of this plugin, keeping the repository's own choices and local changes, through a pull request after the user approves. Use when the user asks to upgrade, update or refresh an agent container or its files. Not for setting up a new one, for adding or removing tools or paths on request (the skill change-agent-container), for the GitHub App, or for updating the plugin itself. Never start it as part of other work.
 ---
 
 # Upgrade an agent container

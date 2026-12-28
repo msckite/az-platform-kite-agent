@@ -87,6 +87,18 @@ The skill names the likely cause of each failure and gives you the commands to r
 out of what you paste. It runs nothing in the container and weakens no check. A fix in the container files goes through a
 pull request that you approve first.
 
+## Remove
+
+To remove the agent container of a repository, ask Claude to remove it, or type:
+
+```text
+/kite-container:remove-agent-container
+```
+
+The skill opens a pull request that deletes `.devcontainer/agent` and its line in `.gitattributes`, after you approve. It
+removes nothing in Docker or on GitHub: it gives you the commands for the container, volumes and image, and lists the
+token and the repository access to revoke. Deleting the volumes permanently loses work that the agent did not push.
+
 ## Update
 
 ```bash

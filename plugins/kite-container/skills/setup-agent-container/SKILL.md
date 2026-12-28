@@ -1,6 +1,6 @@
 ---
 name: setup-agent-container
-description: Gives a repository its own agent container for the msckite-agent machine account, by adding the files in .devcontainer/agent through a pull request after the user approves. Use when the user asks to set up, add or create an agent container, dev container for an agent or sandbox for unattended Claude Code work in a repository. Not for a dev container for people or for the GitHub App. To change an existing agent container, use the skill change-agent-container, to upgrade one, the skill upgrade-agent-container, and when one does not start, the skill troubleshoot-agent-container. Never start it as part of other work.
+description: Gives a repository its own agent container for the msckite-agent machine account, by adding the files in .devcontainer/agent through a pull request after the user approves. Use when the user asks to set up, add or create an agent container, dev container for an agent or sandbox for unattended Claude Code work in a repository. Not for a dev container for people or for the GitHub App. To change an existing agent container, use the skill change-agent-container, to upgrade one, the skill upgrade-agent-container, when one does not start, the skill troubleshoot-agent-container, and to remove one, the skill remove-agent-container. Never start it as part of other work.
 ---
 
 # Set up an agent container

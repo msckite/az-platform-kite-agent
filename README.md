@@ -46,7 +46,7 @@ The plugins come from the marketplace `msckite/az-platform-kite-agent`, which yo
 | Issue workflow setup (skill `setup-issue-workflow`) | Done, see [the plugin README](./plugins/kite-workflow/README.md#set-up-the-issue-workflow) |
 | Plugin `kite-workflow` | First version, see [its README](./plugins/kite-workflow/README.md) |
 | Plugin `kite-agent` | First version, see [its README](./plugins/kite-agent/README.md) |
-| Plugin `kite-container` | Set up, change, upgrade and troubleshoot an agent container, see [its README](./plugins/kite-container/README.md) |
+| Plugin `kite-container` | Set up, change, upgrade, troubleshoot and remove an agent container, see [its README](./plugins/kite-container/README.md) |
 
 ## License
 

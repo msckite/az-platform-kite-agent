@@ -19,10 +19,14 @@ This skill uses `git` and the GitHub CLI (`gh`). If `gh auth status` fails, ask 
 | Situation | Go to |
 | --------- | ----- |
 | There is no issue yet | Use the skill `create-issue` first |
-| No branch exists for the issue | [1. Check the approval](#1-check-the-approval) |
-| A branch exists, no pull request | Check the approval, read the issue comments and the commits, then continue at step 3 |
+| No branch for the issue is on GitHub | [1. Check the approval](#1-check-the-approval) |
+| A branch is on GitHub, no pull request | Check the approval, read the issue comments and the commits, then continue at step 3 |
 | The pull request is open | Handle the review comments, then repeat step 4 and push |
 | The user says it was merged | [6. After the merge](#6-after-the-merge) |
+
+A branch counts only when `git ls-remote --heads origin <branch>` shows it. A branch that exists only locally counts as not
+started: check the approval, then continue at step 2 and push that branch instead of creating one. Commits that are already on
+it go along in that push. Say so in **Started**.
 
 ## 1. Check the approval
 
@@ -46,7 +50,11 @@ reverse or visible to others.
 
 ## 2. Start
 
-1. Check that the working tree is clean. If it is not, ask the user what to do with the changes.
+Until the branch is on GitHub and **Started** is posted, don't edit files or commit. If the push or the comment fails, stop and
+tell the user what failed.
+
+1. Check the working tree. When all uncommitted changes belong to the approved plan, take them to the new branch, still
+   uncommitted, and name them in **Started**. Otherwise, or when in doubt, ask the user what to do with them.
 2. Create the branch from the updated default branch and push it right away, still empty. GitHub does not see a local branch, so
    this is how others see that work has started. Without a rule in the repository, use `agent/<number>-<slug>`.
 
@@ -71,6 +79,9 @@ reverse or visible to others.
 
 - Stay within the approved plan. Commit in the style of the repository and push regularly.
 - Run the repository's own checks, such as tests and linters.
+- **When your login can't push certain files**, such as workflow files without the permission for them, put only those changes
+  in a separate last commit. Push everything before it, and ask the user to push that commit, with the exact command. This
+  never delays the empty branch or **Started**.
 - When the plan changes in a small way, update the issue description and its decision log, if it has one.
 - **When you need an answer**, ask one clear question in its own issue comment and in the chat. Add the label for that if the
   repository has one, such as `needs input`, and remove it after the answer. Continue with what does not depend on it.

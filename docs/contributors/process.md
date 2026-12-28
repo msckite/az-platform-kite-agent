@@ -165,7 +165,8 @@ current:
 
 - Agents work only on branches named `agent/<issue-number>-<slug>`, for example `agent/1-process-docs`.
 - Push a new branch right away, before the first commit. GitHub does not see a local branch, so without the push the issue keeps
-  its old status while the work is already going on:
+  its old status while the work is already going on. The agent edits and commits only after the push and the comment that work
+  has started. A branch that exists only locally does not count as started:
 
   ```powershell
   git switch -c agent/1-process-docs
@@ -175,6 +176,8 @@ current:
 - Commit and pull request titles are Conventional Commits: `<type>: <Capitalized summary>`.
   The pull request title becomes the commit title on `main`.
 - The pull request description closes the issue (`Closes #1`) and contains the smoke test.
+- When the agent's login can't push certain files, such as workflow files without the Workflows permission of the App, the
+  agent puts them in a separate last commit, pushes the rest and asks a human to push only that commit.
 - Agent commits carry a `Co-Authored-By` line, see [agent-identity.md](./agent-identity.md).
 
 ## Request the review

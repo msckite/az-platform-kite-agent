@@ -54,6 +54,8 @@ fits. For a form, use each `label` as a `###` heading, in the same order. Withou
 | Smoke test | A command or short steps that a human can run, with the expected result. |
 | Decision log | Every decision with the date and who made it, human or agent. |
 
+- **Human steps**: when a human has to do something, the proposed plan names that exact step, such as "a human pushes the
+  commit that changes the workflow", so it is not read as covering the whole work.
 - **Title**: in the style of the repository, or else `<type>: <Capitalized summary>`, such as `fix: Handle an empty label file`.
 - **Labels**: one for the type of work. Use only labels that exist (`gh label list --limit 200`), and never set a `status:` label.
 - **Private information**: everyone who can see the repository can read the issue, and old versions of the text stay visible. Leave

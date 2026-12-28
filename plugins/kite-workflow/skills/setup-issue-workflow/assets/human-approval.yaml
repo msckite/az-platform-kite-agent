@@ -4,8 +4,9 @@ name: Human Approval
 # review pull requests (its Pull requests write permission allows it) and GitHub counts that review
 # toward the required approvals, so the ruleset also requires the commit status `human-approval`.
 #
-# The status is `success` only when a user of type User, who is not the author and has write access or
-# more, approved the latest commit. It is a commit status, not the result of this job, because a commit
+# The status is `success` only when a user of type User, who is not the author, is not listed in `agents`
+# and has write access or more, approved the latest commit. A machine account of an agent is a user of type
+# User too, so add its login to `agents` in the script. It is a commit status, not the result of this job, because a commit
 # status keeps one state per commit (the newest wins). An older failed run of a check with the same name
 # would keep blocking the pull request after the approval. The job checks out nothing, so no code of the
 # pull request is run, and the App has no statuses permission, so it cannot set the status itself.
@@ -37,6 +38,9 @@ jobs:
             const { owner, repo } = context.repo;
             const pr = context.payload.pull_request;
 
+            // Machine accounts that agents sign in with. Their approval never counts
+            const agents = ['msckite-agent'];
+
             const reviews = await github.paginate(github.rest.pulls.listReviews, {
               owner, repo, pull_number: pr.number, per_page: 100,
             });
@@ -52,7 +56,7 @@ jobs:
             const ignored = [];
             for (const [login, review] of latest) {
               if (review.state !== 'APPROVED') continue;
-              if (review.user.type !== 'User' || login === pr.user.login || review.commit_id !== pr.head.sha) {
+              if (review.user.type !== 'User' || agents.includes(login) || login === pr.user.login || review.commit_id !== pr.head.sha) {
                 ignored.push(login);
                 continue;
               }
@@ -65,7 +69,7 @@ jobs:
             }
 
             if (ignored.length > 0) {
-              core.info(`Approvals that do not count (bot, author, old commit or no write access): ${ignored.join(', ')}`);
+              core.info(`Approvals that do not count (bot, agent, author, old commit or no write access): ${ignored.join(', ')}`);
             }
             const approved = humans.length > 0;
             await github.rest.repos.createCommitStatus({

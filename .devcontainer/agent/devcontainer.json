@@ -1,0 +1,27 @@
+// Container for an unattended coding agent. Start it with Start-AgentContainer.ps1, never with
+// "Reopen in Container": see README.md in this folder
+{
+  "name": "az-platform-kite-agent agent",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/powershell:2": {
+      "modules": "Pester"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // The code lives in a volume: nothing from the host checkout is mounted
+  "workspaceMount": "source=kite-agent-msckite.az-platform-kite-agent-workspace,target=/workspaces/az-platform-kite-agent,type=volume",
+  "workspaceFolder": "/workspaces/az-platform-kite-agent",
+  "mounts": [
+    "source=kite-agent-msckite.az-platform-kite-agent-claude,target=/home/vscode/.claude,type=volume",
+    "source=kite-agent-msckite.az-platform-kite-agent-gh,target=/home/vscode/.config/gh,type=volume"
+  ],
+  // No secrets here: containerEnv values are written into the image. Sign in inside the container instead
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "bash /usr/local/share/kite-agent/post-create.sh"
+}

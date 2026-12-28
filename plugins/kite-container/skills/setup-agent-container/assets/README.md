@@ -13,7 +13,8 @@ account `msckite-agent`, clones the repository into its own volume and mounts no
    PowerShell 7.2 or later and the dev container CLI: `npm install -g @devcontainers/cli`.
 2. Give `msckite-agent` the **Write** role on `__REPOSITORY__`, never Admin. For a repository of an
    organization, the account has to be a member: an outside collaborator can't use a fine-grained token. A
-   repository of another personal account does not work for the same reason.
+   repository of another personal account does not work for the same reason. A repository of `msckite-agent`
+   itself does not work either: an owner is an administrator.
 3. Protect the default branch with a ruleset that requires a pull request and an approval. Classic branch
    protection is not enough, because the agent account can't read it.
 4. Sign in as `msckite-agent` and create a fine-grained token with this repository's owner as resource owner,

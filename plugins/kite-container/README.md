@@ -59,6 +59,20 @@ It starts the container, asks you once to sign in to `gh` with the token, clones
 right account and token, write but no administrator access, a default branch that requires a pull request, and nothing from
 your own machine.
 
+## Change
+
+To add or remove a feature, restore command or host-only path, or to switch the base image, ask Claude to change the
+agent container, or type:
+
+```text
+/kite-container:change-agent-container
+```
+
+The skill shows what the change lets the agent reach or run and opens a pull request after you approve. It changes only
+the affected places, so your own changes and the version of the files stay. A change of features also refreshes
+`devcontainer-lock.json` and keeps the other pins. It adds no mounts or secrets and removes no isolation check. After
+the merge, run the start script with `-Rebuild`.
+
 ## Update
 
 ```bash

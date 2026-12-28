@@ -1,6 +1,6 @@
 ---
 name: setup-agent-container
-description: Gives a repository its own agent container for the msckite-agent machine account, by adding the files in .devcontainer/agent through a pull request after the user approves. Use when the user asks to set up, add or create an agent container, dev container for an agent or sandbox for unattended Claude Code work in a repository. Not for a dev container for people, for the GitHub App, or for changing an existing agent container, and not for upgrading one, which is the skill upgrade-agent-container. Never start it as part of other work.
+description: Gives a repository its own agent container for the msckite-agent machine account, by adding the files in .devcontainer/agent through a pull request after the user approves. Use when the user asks to set up, add or create an agent container, dev container for an agent or sandbox for unattended Claude Code work in a repository. Not for a dev container for people or for the GitHub App. To change an existing agent container, use the skill change-agent-container, and to upgrade one, the skill upgrade-agent-container. Never start it as part of other work.
 ---
 
 # Set up an agent container
@@ -19,8 +19,9 @@ from the root of the repository.
 ## 1. Inspect
 
 - The repository: `gh repo view --json nameWithOwner,defaultBranchRef`.
-- Stop when `.devcontainer/agent` exists. This skill does not change an existing agent container. To bring it up to the
-  current version of this plugin, use the skill `upgrade-agent-container`.
+- Stop when `.devcontainer/agent` exists. This skill does not change an existing agent container. To change its tools or
+  paths, use the skill `change-agent-container`. To bring it up to the current version of this plugin, use the skill
+  `upgrade-agent-container`.
 - The tools the work needs: project files, build scripts, CI workflows and the contributor documentation.
 - The commands that restore dependencies after a clone, such as `dotnet restore <project>` or `npm ci`.
 - Ignored files and folders that hold local settings or secrets, from `.gitignore`, such as `config`. The isolation test fails

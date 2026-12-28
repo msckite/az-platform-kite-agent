@@ -1,0 +1,22 @@
+// Container for an unattended coding agent. Start it with Start-AgentContainer.ps1, never with
+// "Reopen in Container": see README.md in this folder
+{
+  "name": "__REPO__ agent",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": __FEATURES__,
+  // The code lives in a volume: nothing from the host checkout is mounted
+  "workspaceMount": "source=kite-agent-__SLUG__-workspace,target=/workspaces/__REPO__,type=volume",
+  "workspaceFolder": "/workspaces/__REPO__",
+  "mounts": [
+    "source=kite-agent-__SLUG__-claude,target=/home/vscode/.claude,type=volume",
+    "source=kite-agent-__SLUG__-gh,target=/home/vscode/.config/gh,type=volume"
+  ],
+  // No secrets here: containerEnv values are written into the image. Sign in inside the container instead
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+  "remoteUser": "vscode",
+  "postCreateCommand": "bash /usr/local/share/kite-agent/post-create.sh"
+}

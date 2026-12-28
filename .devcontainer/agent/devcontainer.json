@@ -10,7 +10,8 @@
     "ghcr.io/devcontainers/features/powershell:2": {
       "modules": "Pester"
     },
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/node:1": {}
   },
   // The code lives in a volume: nothing from the host checkout is mounted
   "workspaceMount": "source=kite-agent-msckite.az-platform-kite-agent-workspace,target=/workspaces/az-platform-kite-agent,type=volume",

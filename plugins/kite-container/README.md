@@ -73,6 +73,19 @@ the affected places, so your own changes and the version of the files stay. A ch
 `devcontainer-lock.json` and keeps the other pins. It adds no mounts or secrets and removes no isolation check. After
 the merge, run the start script with `-Rebuild`.
 
+## Troubleshoot
+
+When the container does not start or an isolation check fails, paste the output of the start script and ask Claude why, or
+type:
+
+```text
+/kite-container:troubleshoot-agent-container
+```
+
+The skill names the likely cause of each failure and gives you the commands to run. Leave tokens and other private text
+out of what you paste. It runs nothing in the container and weakens no check. A fix in the container files goes through a
+pull request that you approve first.
+
 ## Update
 
 ```bash

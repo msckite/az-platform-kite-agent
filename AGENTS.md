@@ -8,7 +8,7 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 
 > [!NOTE]
 > The working process is in use and the `kite-workflow` plugin contains it. The `kite-agent` plugin has skills to start and to upgrade a platform project.
-> The `kite-container` plugin has skills to set up, change and upgrade an agent container.
+> The `kite-container` plugin has skills to set up, change, upgrade and troubleshoot an agent container.
 
 ## Principles
 

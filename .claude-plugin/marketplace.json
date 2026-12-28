@@ -14,6 +14,11 @@
       "name": "kite-agent",
       "source": "./plugins/kite-agent",
       "description": "Start and upgrade an Azure platform project with the MSCKite.Azure.Platform PowerShell module, with a preview before you apply anything"
+    },
+    {
+      "name": "kite-container",
+      "source": "./plugins/kite-container",
+      "description": "Give a repository its own dev container for the msckite-agent machine account and start a Claude Code session in it with one command"
     }
   ]
 }

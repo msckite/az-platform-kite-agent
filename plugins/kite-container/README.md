@@ -66,4 +66,14 @@ claude plugin marketplace update msckite
 claude plugin update kite-container@msckite
 ```
 
-An update does not change containers that are already in a repository.
+An update does not change containers that are already in a repository. To upgrade one, ask Claude to upgrade the agent
+container, or type:
+
+```text
+/kite-container:upgrade-agent-container
+```
+
+The skill keeps the base image, features, restore commands and host-only paths of the repository, shows what changes and
+opens a pull request after you approve. Files that record their version also keep your own changes. For files from
+version 0.1.0, which record none, the skill asks about every difference. After the merge, run the start script with
+`-Rebuild`.

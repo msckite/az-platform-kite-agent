@@ -78,7 +78,9 @@ function Get-AgentContainerFile {
     $owner, $name = $Repository.Split('/')
     $restore = if ($RestoreCommand) { ($RestoreCommand | ForEach-Object { "    $_" }) -join "`n" }
     else { '    # Nothing to restore' }
+    $manifest = Join-Path $PSScriptRoot '../../../.claude-plugin/plugin.json'
     $values = [ordered]@{
+        __VERSION__         = (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).version
         __REPOSITORY__      = $Repository
         __REPO__            = $name
         # A dot can't be part of an owner name, so two repositories never get the same volumes

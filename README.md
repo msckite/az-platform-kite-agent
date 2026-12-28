@@ -1,5 +1,5 @@
 <!-- omit from toc -->
-# Azure Platform Kite Agent
+# Azure Platform Kite Agent - Plugins
 
 By **MSCKite™**  
 _Lighter Work. Higher Impact._

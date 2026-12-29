@@ -12,7 +12,7 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 
 ## Principles
 
-- **AI supports, humans decide.** Agents research, propose and execute. Humans approve and merge.
+- **AI supports, humans decide.** Agents research, propose and execute. Humans decide what is merged: they approve every pull request.
 - **The GitHub issue is the single source of truth** for status and decisions. Record every decision there.
 - **Least privilege.** Agents act under their own identity (a GitHub App), never with a human's privileges.
 - **Everything is in English**: issues, documentation, commit messages and agent output.
@@ -28,14 +28,16 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 6. The agent runs the smoke test, a script a human can run as well, and fixes the problem first when it fails (see
    [Smoke tests](./docs/contributors/process.md#smoke-tests)).
 7. The agent opens a pull request that closes the issue and requests a review from the human who initiated the issue (see
-   [Request the review](./docs/contributors/process.md#request-the-review)). A human reviews and merges it.
+   [Request the review](./docs/contributors/process.md#request-the-review)). A human reviews it.
+8. This repository lets the agent merge: after a human approved the pull request on GitHub, the agent squash-merges it (see
+   [Merge after the approval](./docs/contributors/process.md#merge-after-the-approval)). A human can always merge it first.
 
 Progress is tracked with the GitHub issue status. A workflow mirrors it in one `status:` label, so never set those labels by hand;
 see [docs/contributors/process.md](./docs/contributors/process.md#issue-status). The label set is in
 [github-labels.jsonc](./plugins/kite-workflow/skills/sync-labels/assets/github-labels.jsonc). While you wait for an answer from a
 human, ask the question in an issue comment and set the label `needs input :speech_balloon:`.
 
-After a human reports a merge, the agent cleans up: fast-forward the default branch, delete the local branch, prune remote
+After the merge, by the agent or reported by a human, the agent cleans up: fast-forward the default branch, delete the local branch, prune remote
 references, confirm the remote branch is gone, check that the issue status is Done and run the smoke test again on the default
 branch (see [After a merge](./docs/contributors/process.md#after-a-merge)).
 
@@ -45,11 +47,13 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
 ## Rules that must not be broken
 
 - Do not push to `main`. Work on a branch and open a pull request.
-- Do not merge or approve pull requests, delete branches you did not create, or create releases or tags.
+- Do not approve pull requests, delete branches you did not create, or create releases or tags.
+- Do not merge a pull request, except your own for an approved issue under the conditions of
+  [Merge after the approval](./docs/contributors/process.md#merge-after-the-approval). Never bypass a rule.
 - Do not start work on an issue without the label `approved :+1:`, and do not set that label on your own initiative. Only on an
   explicit human request in the current chat.
 - The label `approved :+1:` covers the work on that issue: commit, push to its `agent/**` branch, comment on the issue, open the
-  pull request and request the review without asking again.
+  pull request, request the review and merge it after a human approved it, without asking again.
 - Ask first when the work goes beyond the approved plan, and before any other action that is hard to reverse or visible to
   others, such as creating issues, deleting labels or changing repository settings.
 - Never commit secrets, tokens or private keys.

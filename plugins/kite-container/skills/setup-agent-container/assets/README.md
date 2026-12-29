@@ -26,8 +26,9 @@ account ([terms, section B.3](https://docs.github.com/en/site-policy/github-term
    token. On a paid plan, check in the billing settings whether the account uses a paid seat.
 3. Give it the **Write** role on `__REPOSITORY__`, never Admin. A repository of a personal account does not
    work, also not one of the machine account itself, because an owner is an administrator.
-4. When the repository has the workflow `.github/workflows/human-approval.yaml`, add `__AGENT_LOGIN__` to its
-   `agents` list. Otherwise an approval by the agent counts as one by a human.
+4. When the repository has the workflow `.github/workflows/human-approval.yaml`, list `__AGENT_LOGIN__` in
+   `agentLogins` of `.github/kite-workflow.json` on the default branch. Otherwise an approval by the agent counts as one by a
+   human. When the workflow still has its own `agents` list, add the login there and update the workflow.
 5. Signed in as `__AGENT_LOGIN__`, create one fine-grained token per repository.
    [This link](https://github.com/settings/personal-access-tokens/new?name=__TOKEN_NAME__&target_name=__OWNER__&expires_in=90&contents=write&pull_requests=write&issues=write&actions=read&statuses=read&metadata=read)
    fills in the name, resource owner, expiry and permissions. Under **Repository access**, choose **Only

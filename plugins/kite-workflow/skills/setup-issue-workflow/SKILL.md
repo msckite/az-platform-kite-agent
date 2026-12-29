@@ -25,6 +25,16 @@ pwsh -NoProfile -File "<skill folder>/scripts/Initialize-IssueWorkflow.ps1"
 Add `-Repository <owner>/<name>` when the user names another repository. Add `-WithProtection` when the user wants merge
 protection, and keep it in every later command.
 
+With `-WithProtection`, first ask which GitHub machine accounts the agents use, and pass them as
+`-AgentLogin <login>,<login>` in every command. The approval of those accounts never counts. Never assume a login, and check
+each one with `gh api "users/<login>" --jq '{login, type}'`: a typing mistake would let the approval of the real account
+count. Leave the parameter out only when the user says that no agent uses a machine account.
+
+The script adds them to `.github/kite-workflow.json` and never changes an existing file. When the repository already has that
+file, check that it lists the accounts and tell the user when it does not. When the repository already has a
+`human-approval` workflow that does not mention `kite-workflow.json`, it keeps its own list: tell the user that updating the
+workflow is up to them.
+
 ## 2. Ask
 
 Show the user the name of the repository, any warnings, and what the preview says about each part. Then ask which parts to apply:
@@ -55,8 +65,8 @@ Report what the script returned and give the link to the pull request. The user 
 ## 4. After the merge
 
 1. Run the preview again. The files must now be present.
-2. If the user wanted merge protection, ask for approval of that part now. It comes last, because it needs a workflow from the
-   pull request.
+2. If the user wanted merge protection, ask for approval of that part now. It comes last, because it needs the workflow and
+   `.github/kite-workflow.json` from the pull request on the default branch.
 3. Offer to sync the labels with the skill `sync-labels`, which now includes the `status:` labels. That has its own approval.
 4. If the repository already has issues, offer to give them their status label after the label sync:
 

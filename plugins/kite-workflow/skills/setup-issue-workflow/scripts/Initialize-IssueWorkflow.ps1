@@ -11,6 +11,9 @@
     BranchDeletion   Turns on the automatic deletion of merged branches.
     Protection       Adds the rulesets that require a pull request with the approval of a human.
 
+    With -WithProtection the files include .github/kite-workflow.json, which lists the machine accounts of the agents. The
+    workflow that checks the human approval ignores their approvals.
+
     Existing files, issue forms, pull request templates and rulesets are never changed.
 
     Requires PowerShell 7.2 or later and the GitHub CLI (gh) with a login that administers the repository.
@@ -19,7 +22,11 @@
     Repository as owner/name. Defaults to the repository of the current folder.
 
 .PARAMETER WithProtection
-    Also adds the workflow that the merge protection needs to the pull request.
+    Also adds the workflow and the settings file that the merge protection needs to the pull request.
+
+.PARAMETER AgentLogin
+    GitHub logins of the machine accounts that agents use, separated by commas. Needs -WithProtection. Without it, a new
+    settings file lists no account.
 
 .PARAMETER Part
     The approved part.
@@ -32,6 +39,8 @@ param(
     [string]$Repository,
 
     [switch]$WithProtection,
+
+    [string[]]$AgentLogin,
 
     [ValidateSet('', 'Files', 'BranchDeletion', 'Protection')]
     [string]$Part,
@@ -47,6 +56,7 @@ $script:Assets = [IO.Path]::Combine($PSScriptRoot, '..', 'assets')
 # No issue number in the name: the status workflow would move that issue.
 $script:SetupBranch = 'agent/setup-kite-workflow'
 $script:Title = 'chore: Set up the issue workflow'
+$script:SettingsFile = '.github/kite-workflow.json'
 
 function Get-Asset {
     param([Parameter(Mandatory)][string]$Name)
@@ -124,26 +134,59 @@ query(`$owner: String!, `$name: String!, `$branch: String!) {
     }
 }
 
-# Every file, what it is for and the pattern of files that make it unnecessary.
+# The logins without duplicates. pwsh -File passes a list as one string, so commas separate them too.
+function Get-AgentLogin {
+    param([string[]]$AgentLogin)
+
+    $logins = [ordered]@{}
+    foreach ($login in @($AgentLogin) -split ',') {
+        $login = "$login".Trim()
+        if (-not $login) { continue }
+        if ($login -notmatch '\A[A-Za-z0-9][A-Za-z0-9-]{0,38}\z') { throw "Not a GitHub login: '$login'. Nothing was changed." }
+        $logins[$login.ToLowerInvariant()] = $login
+    }
+    @($logins.Values)
+}
+
+function Get-SettingsContent {
+    param([string[]]$AgentLogin)
+
+    $list = @($AgentLogin | ForEach-Object { "    `"$_`"" }) -join ",`n"
+    $value = if ($list) { "[`n$list`n  ]" } else { '[]' }
+    "{`n  `"agentLogins`": $value`n}`n"
+}
+
+# Every file, what it is for, its content and the pattern of files that make it unnecessary.
 function Get-SetupFile {
-    param([switch]$WithProtection)
+    param(
+        [switch]$WithProtection,
+        [string[]]$AgentLogin
+    )
 
     [pscustomobject]@{
-        Path = '.github/workflows/issue-status-labels.yml'; Asset = 'issue-status-labels.yml'; Pattern = '^\.github/workflows/issue-status-labels\.ya?ml$'
+        Path = '.github/workflows/issue-status-labels.yml'; Content = Get-Asset 'issue-status-labels.yml'; Pattern = '^\.github/workflows/issue-status-labels\.ya?ml$'
         Purpose = 'mirrors the issue status in a label and moves an issue to In progress when its branch is pushed'
     }
     [pscustomobject]@{
-        Path = '.github/ISSUE_TEMPLATE/01-agent-task.yml'; Asset = '01-agent-task.yml'; Pattern = '^\.github/ISSUE_TEMPLATE/(?!config\.ya?ml$).+|^(\.github/|docs/)?issue_template\.\w+$'
+        Path = '.github/ISSUE_TEMPLATE/01-agent-task.yml'; Content = Get-Asset '01-agent-task.yml'; Pattern = '^\.github/ISSUE_TEMPLATE/(?!config\.ya?ml$).+|^(\.github/|docs/)?issue_template\.\w+$'
         Purpose = 'issue form for a goal, a plan and a smoke test'
     }
     [pscustomobject]@{
-        Path = '.github/pull_request_template.md'; Asset = 'pull_request_template.md'; Pattern = '^(\.github/|docs/)?pull_request_template(\.\w+)?$'
+        Path = '.github/pull_request_template.md'; Content = Get-Asset 'pull_request_template.md'; Pattern = '^(\.github/|docs/)?pull_request_template(\.\w+)?$'
         Purpose = 'pull request template with the smoke test and a checklist'
     }
     if ($WithProtection) {
         [pscustomobject]@{
-            Path = '.github/workflows/human-approval.yaml'; Asset = 'human-approval.yaml'; Pattern = '^\.github/workflows/human-approval\.ya?ml$'
+            Path = '.github/workflows/human-approval.yaml'; Content = Get-Asset 'human-approval.yaml'; Pattern = '^\.github/workflows/human-approval\.ya?ml$'
             Purpose = 'reports whether a human approved the pull request, needed for the merge protection'
+        }
+        $logins = @(Get-AgentLogin $AgentLogin)
+        $listed = if ($logins) { "lists the machine accounts whose approval never counts: $($logins -join ', ')" } else {
+            'lists no machine account, so the approval of every user with write access counts. Add -AgentLogin when an agent uses one'
+        }
+        [pscustomobject]@{
+            Path = $script:SettingsFile; Content = Get-SettingsContent $logins; Pattern = '^\.github/kite-workflow\.json$'
+            Purpose = $listed
         }
     }
 }
@@ -151,12 +194,13 @@ function Get-SetupFile {
 function Get-SetupPlan {
     param(
         [Parameter(Mandatory)]$State,
-        [switch]$WithProtection
+        [switch]$WithProtection,
+        [string[]]$AgentLogin
     )
 
     $add = [Collections.Generic.List[object]]::new()
     $present = [Collections.Generic.List[object]]::new()
-    foreach ($file in Get-SetupFile -WithProtection:$WithProtection) {
+    foreach ($file in Get-SetupFile -WithProtection:$WithProtection -AgentLogin $AgentLogin) {
         $existing = @(@($State.Files) -match $file.Pattern)
         if ($existing.Count -gt 0) { $present.Add([pscustomobject]@{ File = $file; Existing = $existing }) } else { $add.Add($file) }
     }
@@ -169,6 +213,8 @@ function Get-SetupPlan {
         $null
     } elseif (-not (@($State.Files) -match '^\.github/workflows/human-approval\.ya?ml$')) {
         'human-approval.yaml is not on the default branch yet. Without it, the protection would block every merge. Add it with -WithProtection and merge that pull request first.'
+    } elseif ($script:SettingsFile -notin @($State.Files)) {
+        "$script:SettingsFile is not on the default branch yet. The approval workflow needs it, otherwise the protection would block every merge. Add it with -WithProtection and merge that pull request first."
     } elseif (-not $State.AllowsSquash) {
         'The repository does not allow squash merging, the only merge method the protection accepts.'
     }
@@ -198,7 +244,7 @@ function Get-SetupCode {
         switch ($Part) {
             'Files' {
                 "first commit: $($Plan.NeedsFirstCommit)"
-                foreach ($file in $Plan.Add) { $file.Path; Get-Asset $file.Asset }
+                foreach ($file in $Plan.Add) { $file.Path; $file.Content }
             }
             'Protection' { foreach ($name in $Plan.Rulesets) { Get-Asset "rulesets/$name.json" } }
         }
@@ -220,7 +266,8 @@ function Format-SetupPlan {
     param(
         [Parameter(Mandatory)][string]$Repository,
         [Parameter(Mandatory)]$State,
-        [Parameter(Mandatory)]$Plan
+        [Parameter(Mandatory)]$Plan,
+        [string[]]$AgentLogin
     )
 
     "Repository: $Repository"
@@ -232,6 +279,9 @@ function Format-SetupPlan {
     if ($Plan.NeedsFirstCommit) { '  README.md: committed to the default branch directly, because the repository has no commits yet' }
     foreach ($file in $Plan.Add) { "  $($file.Path): $($file.Purpose)" }
     foreach ($item in $Plan.Present) { "  Not added: $($item.File.Path), the repository has $($item.Existing -join ', ')" }
+    if ($AgentLogin -and $script:SettingsFile -in @($State.Files)) {
+        "  $script:SettingsFile is not changed. Check that it lists: $($AgentLogin -join ', ')"
+    }
     if ($Plan.FilesBlocked) {
         "  The branch $script:SetupBranch already exists. Merge or close its pull request and delete the branch first."
     } elseif ($Plan.Add.Count -gt 0) {
@@ -279,7 +329,7 @@ function Invoke-FileSetup {
     $null = Invoke-RestRequest -Method POST -Path "repos/$Repository/git/refs" -Json (@{ ref = "refs/heads/$script:SetupBranch"; sha = $head } | ConvertTo-Json -Compress)
     try {
         $additions = @($Plan.Add | ForEach-Object {
-                @{ path = $_.Path; contents = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((Get-Asset $_.Asset))) }
+                @{ path = $_.Path; contents = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($_.Content)) }
             })
         $null = Invoke-GraphQl -Query 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }' -Variables @{
             input = @{
@@ -294,6 +344,10 @@ function Invoke-FileSetup {
             '## Summary', ''
             'Adds the files that the issue workflow of the `kite-workflow` plugin needs:', ''
             $Plan.Add | ForEach-Object { "- ``$($_.Path)``: $($_.Purpose)" }
+            if ($script:SettingsFile -in @($Plan.Add.Path)) {
+                ''
+                "The approval workflow reads ``$script:SettingsFile`` from the default branch. Until this pull request is merged, the status ``human-approval`` can be `failure` here."
+            }
             '', '## After the merge', ''
             'Sync the issue labels, so the `status:` labels get their color and description.'
         ) -join "`n"
@@ -314,6 +368,7 @@ function Invoke-IssueWorkflowSetup {
     param(
         [string]$Repository,
         [switch]$WithProtection,
+        [string[]]$AgentLogin,
         [string]$Part,
         [string]$ApprovalCode
     )
@@ -322,6 +377,8 @@ function Invoke-IssueWorkflowSetup {
         throw 'The GitHub CLI (gh) was not found. Install it from https://cli.github.com.'
     }
     if ([bool]$Part -ne [bool]$ApprovalCode) { throw 'Pass -Part and -ApprovalCode together. Nothing was changed.' }
+    if ($AgentLogin -and -not $WithProtection) { throw '-AgentLogin needs -WithProtection. Nothing was changed.' }
+    $logins = @(Get-AgentLogin $AgentLogin)
 
     if (-not $Repository) {
         $Repository = Invoke-Gh -Arguments 'repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'
@@ -329,10 +386,10 @@ function Invoke-IssueWorkflowSetup {
     if ($Repository -notmatch '^[\w.-]+/[\w.-]+$') { throw "Not a repository name such as owner/name: '$Repository'." }
 
     $state = Get-RepositoryState -Repository $Repository
-    $plan = Get-SetupPlan -State $state -WithProtection:$WithProtection
+    $plan = Get-SetupPlan -State $state -WithProtection:$WithProtection -AgentLogin $logins
 
     if (-not $Part) {
-        Format-SetupPlan -Repository $Repository -State $state -Plan $plan
+        Format-SetupPlan -Repository $Repository -State $state -Plan $plan -AgentLogin $logins
         return
     }
 
@@ -359,5 +416,5 @@ function Invoke-IssueWorkflowSetup {
 
 # Dot-sourcing only defines the functions.
 if ($MyInvocation.InvocationName -ne '.') {
-    Invoke-IssueWorkflowSetup -Repository $Repository -WithProtection:$WithProtection -Part $Part -ApprovalCode $ApprovalCode
+    Invoke-IssueWorkflowSetup -Repository $Repository -WithProtection:$WithProtection -AgentLogin $AgentLogin -Part $Part -ApprovalCode $ApprovalCode
 }

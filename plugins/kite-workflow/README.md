@@ -45,6 +45,16 @@ Do this once for every repository, also for a new one. Ask Claude to set up the 
 | `.github/workflows/issue-status-labels.yml` | Mirrors the issue status in a `status:` label and moves an issue to In progress when its branch is pushed. |
 | `.github/ISSUE_TEMPLATE/01-agent-task.yml` | Issue form for a goal, a plan and a smoke test. |
 | `.github/pull_request_template.md` | Pull request template with the smoke test and a checklist. |
+| `.github/workflows/human-approval.yaml` | Only with merge protection: checks that a human approved the pull request. |
+| `.github/kite-workflow.json` | Only with merge protection: lists the machine accounts of your agents, whose approval never counts. |
+
+Claude asks which accounts those are. To change the list later, edit the file through a pull request:
+
+```json
+{
+  "agentLogins": ["octo-agent"]
+}
+```
 
 Files that you already have are never changed. Claude also offers to delete merged branches automatically and, if you ask for it, to
 protect
@@ -104,7 +114,8 @@ The agent may squash-merge its own pull request after a human approved it on Git
 For one pull request, ask Claude in the chat to merge it after your approval.
 
 The agent then merges only with an approval of a human on the latest commit, with all checks passed, no open review threads and
-nothing left that someone with write access asked for. Pull requests that change `.github/workflows/` stay with you. It watches for your
+nothing left that someone with write access asked for. Pull requests that change `.github/workflows/` or
+`.github/kite-workflow.json` stay with you. It watches for your
 review for up to an hour while the session is open; after that, tell it that you approved.
 
 **Approving then means merging.** If you want to merge later, approve later.

@@ -146,19 +146,25 @@ gh api graphql -F owner='{owner}' -F repo='{repo}' -F number=<number> -f query='
   repository(owner: $owner, name: $repo) { pullRequest(number: $number) { reviewThreads(first: 100) {
     pageInfo { hasNextPage } nodes { isResolved } } } } }'
 gh pr checks <number>
+git fetch
+git show origin/<default-branch>:.github/kite-workflow.json
 ```
+
+The last file lists the machine accounts of agents in `agentLogins`. Read it from the default branch, never from the pull
+request, and compare logins without regard to case. Without the file, judge for yourself which accounts belong to agents.
+When the file is there but has no valid list, don't merge.
 
 Merge only when all of this is true:
 
 | Check | Required |
 | ----- | -------- |
-| Approval | An `APPROVED` review with `commit_id` equal to `headRefOid`, by a human with write access: `user.type` is `User`, and it is not you, the author of the pull request or a machine account of an agent. Check the access with `gh api "repos/{owner}/{repo}/collaborators/<login>/permission" --jq .role_name` |
+| Approval | An `APPROVED` review with `commit_id` equal to `headRefOid`, by a human with write access: `user.type` is `User`, and it is not you, the author of the pull request, a login in `agentLogins` or another machine account of an agent. Check the access with `gh api "repos/{owner}/{repo}/collaborators/<login>/permission" --jq .role_name` |
 | Requested changes | No reviewer whose latest review that approves or requests changes is `CHANGES_REQUESTED` |
 | Requests | Nobody with write access asks for something that is not done yet, in the approval, another review or a comment |
 | Threads | No unresolved review thread, and `hasNextPage` is `false` |
 | Checks | No check failed or is pending, and `mergeStateStatus` is `CLEAN` or `HAS_HOOKS`. Skipped checks are fine, and so is `no checks reported` |
 | Pull request | Open and not a draft |
-| Files | None in `.github/workflows/`. Such a change can alter the checks themselves, so a human merges it |
+| Files | None in `.github/workflows/`, and not `.github/kite-workflow.json`. Such a change can alter the checks themselves, so a human merges it |
 
 - **Someone with write access asks for something**: handle it as review comments, repeat step 4, push and wait for a new
   approval. Ask the user first when it goes beyond the approved plan.

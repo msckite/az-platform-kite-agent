@@ -9,6 +9,7 @@ Rulesets are how GitHub enforces the [human-in-the-loop process](./process.md). 
 
 - [The two rulesets](#the-two-rulesets)
 - [Why the agent needs no bypass](#why-the-agent-needs-no-bypass)
+- [Machine accounts](#machine-accounts)
 - [GitHub Team plan notes](#github-team-plan-notes)
 - [Create the rulesets](#create-the-rulesets)
 - [Smoke test](#smoke-test)
@@ -35,9 +36,8 @@ The definitions are in [plugins/kite-workflow/skills/setup-issue-workflow/assets
   `human-approval` ([human-approval.yaml](../../.github/workflows/human-approval.yaml)), which passes only with an approval from
   a human with write access. Together with the agent rule not to approve, **nobody can merge their own work unreviewed**
   (except an admin who deliberately uses the bypass).
-- A machine account such as `msckite-agent` is a user for GitHub, not a bot. The workflow therefore ignores the logins in its
-  `agents` list. A repository where an agent uses another machine account has to add that login, and a repository that already has
-  the workflow has to update its copy.
+- A machine account such as `msckite-agent` is a user for GitHub, not a bot. The workflow therefore ignores the logins in
+  `agentLogins` of `.github/kite-workflow.json`, see [Machine accounts](#machine-accounts).
 - It is a commit status, not the result of the workflow job: a commit status keeps one state per commit, so a failure from before
   the approval cannot keep blocking the pull request (a failed check run with the same name did, see issue #18).
 - The status is set when a review is submitted or dismissed. Before the first review, and after every new commit, it is missing and
@@ -54,6 +54,31 @@ The definitions are in [plugins/kite-workflow/skills/setup-issue-workflow/assets
 > [!NOTE]
 > A single human cannot approve their own pull request. While a human opens the pull requests (before the GitHub App exists),
 > the admin bypass through a pull request is used. Once the bot opens the pull requests, the human approves them normally.
+
+## Machine accounts
+
+Every repository that uses the `human-approval` workflow lists the machine accounts of its agents in
+`.github/kite-workflow.json`, with the [schema](../../schemas/kite-workflow.schema.json):
+
+```json
+{
+  "agentLogins": ["octo-agent"]
+}
+```
+
+- The workflow reads the file from the **default branch**, never from the pull request, and compares logins without regard to
+  case. A change takes effect after its merge, for the reviews that are submitted from then on.
+- An empty list is valid, for a repository where no agent uses a machine account.
+- Without the file, or with an invalid one, the status is `failure` and every merge is blocked. An administrator can still
+  bypass through a pull request.
+- The App of the agent can change this file, unlike the workflow. A human therefore merges every pull request that changes it.
+
+To move from a workflow with the list inside (an `agents` constant), in this order:
+
+1. Add `.github/kite-workflow.json` with those logins through a pull request and merge it.
+2. Replace `.github/workflows/human-approval.yaml` with the
+   [current one](../../plugins/kite-workflow/skills/setup-issue-workflow/assets/human-approval.yaml) through a second pull
+   request. The old workflow keeps working until then.
 
 ## GitHub Team plan notes
 

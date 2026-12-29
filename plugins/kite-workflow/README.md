@@ -4,7 +4,8 @@
 
 `kite-workflow` is a Claude Code plugin that lets an agent write a GitHub issue with you and work on it from approval to merged
 pull request. It also sets up the issue workflow and the labels in a repository.
-**AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between.
+**AI supports, humans decide:** a human approves the start and the merge, and the agent does the work in between. If you opt in,
+the agent also merges the pull request after your approval.
 
 ## Install
 
@@ -67,7 +68,7 @@ Approve the issue, for example with the label `approved :+1:`. Then ask Claude t
 | Skill | What it does |
 | ----- | ------------ |
 | `create-issue` | Researches what you need, proposes a plan and creates the issue after you agree. It follows the issue form of your repository. |
-| `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. After your merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
+| `work-on-issue` | Checks the approval, pushes a branch, does the work, tests it, opens the pull request and requests the review. If you opted in, it merges after your approval. After the merge it cleans up and tests again. It comments on the issue when it starts, when the pull request is in review and when it is done. |
 | `setup-issue-workflow` | Adds the missing files through a pull request and offers the settings that the workflow needs, after your approval. Needs PowerShell 7.2 or later. |
 | `sync-labels` | Compares the issue labels of your repository with a label file, shows what would change and syncs them after your approval. Needs [PowerShell 7.2](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) or later. |
 
@@ -88,7 +89,25 @@ It uses a [default label set](./skills/sync-labels/assets/github-labels.jsonc). 
 - **The setup.** The agent shows what is missing first and applies only the parts you approve.
 - **Every label change.** The agent shows a preview first and changes only what you approve. It deletes a label only when you ask for
   that label.
-- **The merge.** The agent never approves or merges a pull request.
+- **The merge.** A human approves every merge. You merge the pull request yourself, unless you
+  [opt in](#let-the-agent-merge). The agent never approves a pull request.
+
+## Let the agent merge
+
+With this you only review and approve, and don't have to wait for the checks. It is off by default. To turn it on for a
+repository, add a sentence such as this to its `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` on the default branch:
+
+```markdown
+The agent may squash-merge its own pull request after a human approved it on GitHub.
+```
+
+For one pull request, ask Claude in the chat to merge it after your approval.
+
+The agent then merges only with an approval of a human on the latest commit, with all checks passed, no open review threads and
+nothing left that someone with write access asked for. Pull requests that change `.github/workflows/` stay with you. It watches for your
+review for up to an hour while the session is open; after that, tell it that you approved.
+
+**Approving then means merging.** If you want to merge later, approve later.
 
 The rules in your repository's `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` go before the rules of this plugin.
 

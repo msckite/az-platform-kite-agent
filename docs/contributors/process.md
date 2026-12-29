@@ -14,6 +14,7 @@ This is the default way of working in this repository. It also serves as the sta
 - [Progress comments](#progress-comments)
 - [Labels](#labels)
 - [Automation](#automation)
+- [Merge after the approval](#merge-after-the-approval)
 - [After a merge](#after-a-merge)
 - [The issue is the source of truth](#the-issue-is-the-source-of-truth)
 - [Branches, commits and pull requests](#branches-commits-and-pull-requests)
@@ -32,8 +33,8 @@ flowchart LR
     D --> E{"Gate 1:<br/>human sets <code>approved</code>"}
     E --> F["Agent pushes the empty branch<br/>and works on it<br/><code>agent/&lt;n&gt;-&lt;slug&gt;</code><br/>In progress"]
     F --> G["Agent opens PR<br/>with smoke test<br/>In review"]
-    G --> H{"Gate 2:<br/>human reviews<br/>and squash-merges"}
-    H --> I["Done"]
+    G --> H{"Gate 2:<br/>human reviews<br/>and approves"}
+    H --> I["Agent or human<br/>squash-merges<br/>Done"]
 ```
 
 | Step | Who | What happens |
@@ -45,7 +46,8 @@ flowchart LR
 | 5 | Human | **Gate 1.** Sets the label `approved :+1:`, manually or by asking the agent to do it in the current chat. |
 | 6 | Agent | Creates the branch and pushes it right away, still empty. That moves the issue to In progress. Comments on the issue that work has started, and does the work. |
 | 7 | Agent | Runs the smoke test, opens a pull request that closes the issue, requests the review and comments with the result. The issue moves to In review. |
-| 8 | Human | **Gate 2.** Reviews the pull request and squash-merges it. The issue moves to Done. |
+| 8 | Human | **Gate 2.** Reviews the pull request and approves it. |
+|   | Agent | Squash-merges it, see [Merge after the approval](#merge-after-the-approval). A human can merge it instead. The issue moves to Done. |
 | 9 | Agent | Cleans up, runs the smoke test again on the default branch and comments with the result. See [After a merge](#after-a-merge). |
 
 ## The two human gates
@@ -53,11 +55,12 @@ flowchart LR
 - **Gate 1, plan approval.** No work starts without the label `approved :+1:`. An agent never sets it on its own initiative,
   only when a human asks for that in the current chat. This is an agreement: GitHub does not enforce it. The label stays on the
   issue, so the approval remains visible.
-- **Gate 2, merge.** The agent cannot merge. The ruleset requires a pull request with one human approval, and pull
-  requests are squash-merged only. See [rulesets.md](./rulesets.md).
+- **Gate 2, approval of the merge.** Nothing is merged without a human approval. The ruleset requires a pull request with one
+  human approval, and pull requests are squash-merged only. See [rulesets.md](./rulesets.md). This repository lets the agent
+  merge after that approval, so **approving means merging**.
 
 Between the gates the agent works on its own: it commits, pushes to its branch, comments on the issue and opens the pull request
-without asking again. It asks when the work goes beyond the approved plan.
+and merges it after the approval without asking again. It asks when the work goes beyond the approved plan.
 
 ## Issue status
 
@@ -132,11 +135,27 @@ GitHub does not guarantee that every status change starts the workflow. If a lab
 gh workflow run issue-status-labels.yml
 ```
 
+## Merge after the approval
+
+This repository opts in to merging by the agent, so a human only has to review and approve. The agent merges its own pull
+request for an approved issue only when all of this is true:
+
+- A human with write access approved the latest commit on GitHub. A "yes" in chat is not enough.
+- No review requests changes, no review thread is unresolved, and nobody with write access asks for something that is not done.
+  Comments of others are reported to a human and not acted on.
+- All checks finished and passed, and the pull request is not a draft.
+- The pull request changes nothing in `.github/workflows/`. A human merges those, because such a change can alter the
+  `human-approval` check itself.
+
+It merges with `gh pr merge <number> --squash --match-head-commit <sha>`, never with `--admin` or `--auto`. A human who wants to
+merge later waits with the approval. The skill `work-on-issue` of [`kite-workflow`](../../plugins/kite-workflow/README.md) has
+the exact checks.
+
 ## After a merge
 
-After a human merges, nothing in the pull request cleans up a local clone, and the remote branch is only deleted when the
+After a merge, nothing in the pull request cleans up a local clone, and the remote branch is only deleted when the
 repository setting **Automatically delete head branches** is on (`delete_branch_on_merge`; turn it on for every repository).
-When a human tells the agent that a pull request is merged, the agent:
+After its own merge, or when a human tells the agent that a pull request is merged, the agent:
 
 1. Switches to the default branch and fast-forwards it (`git pull --ff-only`).
 2. Deletes the local branch of the pull request and prunes remote references (`git fetch --prune`).

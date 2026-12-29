@@ -41,7 +41,9 @@ is normal; the bot's page is [github.com/apps/msckite-agent](https://github.com/
 
 - Set `approved :+1:`, unless a human explicitly asks for it in the current chat.
 - Push to any branch other than `agent/**`.
-- Merge or approve pull requests, delete branches it did not create, or create releases and tags.
+- Approve pull requests, delete branches it did not create, or create releases and tags.
+- Merge a pull request, except its own for an approved issue after a human approval, see
+  [Merge after the approval](./process.md#merge-after-the-approval).
 - Change rulesets, settings, secrets or the agent's own permissions.
 - Act with a human's credentials or tokens.
 

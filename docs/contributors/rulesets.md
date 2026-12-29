@@ -44,8 +44,9 @@ The definitions are in [plugins/kite-workflow/skills/setup-issue-workflow/assets
   GitHub shows the check as expected. That blocks the merge as well.
 - Pull requests from forks probably need the admin bypass: their workflow token is read-only, so it cannot set the status.
 - Limits: anything with a token that may write commit statuses could fake it (the App has no such permission), and for review
-  events the workflow runs from the merge commit of the pull request, so a pull request could change it. A human merges every
-  pull request and sees that diff.
+  events the workflow runs from the merge commit of the pull request, so a pull request could change it. A human therefore merges every
+  pull request that changes a workflow, and sees that diff. The agent may merge other pull requests after the approval, see
+  [Merge after the approval](./process.md#merge-after-the-approval).
 - Never add a bot or an App to a bypass list.
 - Pull requests opened with the default `GITHUB_TOKEN` do not trigger other workflows. Use the GitHub App identity for the agent
   instead, see [github-app-setup.md](./github-app-setup.md).

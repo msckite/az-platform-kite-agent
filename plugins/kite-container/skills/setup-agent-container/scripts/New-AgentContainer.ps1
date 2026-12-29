@@ -9,6 +9,12 @@ Without -Write it only shows the files. It never overwrites a file: when one of 
 .PARAMETER Repository
 The repository on GitHub, as owner/name.
 
+.PARAMETER AgentLogin
+The GitHub login of your machine account, which the agent signs in with.
+
+.PARAMETER AgentId
+The public ID of that account, for the commit email: gh api users/<login> --jq .id
+
 .PARAMETER Path
 The root folder of the checkout.
 
@@ -30,6 +36,8 @@ Writes the files.
 [CmdletBinding()]
 param(
     [string]$Repository,
+    [string]$AgentLogin,
+    [long]$AgentId,
     [string]$Path = '.',
     [string]$BaseImage = 'mcr.microsoft.com/devcontainers/dotnet:8.0',
     [string]$FeaturesFile,
@@ -55,6 +63,8 @@ function Get-DefaultFeature {
 function Get-AgentContainerFile {
     param(
         [Parameter(Mandatory)][string]$Repository,
+        [Parameter(Mandatory)][string]$AgentLogin,
+        [Parameter(Mandatory)][long]$AgentId,
         [string]$BaseImage = 'mcr.microsoft.com/devcontainers/dotnet:8.0',
         [System.Collections.IDictionary]$Features = (Get-DefaultFeature),
         [string[]]$RestoreCommand = @(),
@@ -63,6 +73,8 @@ function Get-AgentContainerFile {
 
     # These values end up in shell scripts, so only plain names and paths are accepted
     if ($Repository -notmatch '^[A-Za-z0-9-]+/(?!\.{1,2}$)[A-Za-z0-9._-]+$') { throw "Not an owner/name: $Repository" }
+    if ($AgentLogin -notmatch '^[A-Za-z0-9][A-Za-z0-9-]{0,38}\z') { throw "Not a GitHub user login: $AgentLogin" }
+    if ($AgentId -le 0) { throw "Not a GitHub account ID: $AgentId" }
     if ($BaseImage -notmatch '^[A-Za-z0-9./:@_-]+$') { throw "Not an image name: $BaseImage" }
     foreach ($item in $HostOnlyPath) {
         if ($item -notmatch '^[A-Za-z0-9._/-]+$' -or $item.StartsWith('/') -or $item.Split('/') -contains '..') {
@@ -83,6 +95,11 @@ function Get-AgentContainerFile {
         __VERSION__         = (Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json).version
         __REPOSITORY__      = $Repository
         __REPO__            = $name
+        __AGENT_LOGIN__     = $AgentLogin
+        __AGENT_ID__        = "$AgentId"
+        __OWNER__           = $owner
+        # GitHub allows 40 characters in a token name
+        __TOKEN_NAME__      = "kite-$name".Substring(0, [Math]::Min(40, $name.Length + 5))
         # A dot can't be part of an owner name, so two repositories never get the same volumes
         __SLUG__            = "$owner.$name".ToLowerInvariant()
         __BASE_IMAGE__      = $BaseImage
@@ -129,9 +146,14 @@ function Add-AgentContainer {
 if ($MyInvocation.InvocationName -eq '.') { return }
 
 if (-not $Repository) { throw 'Name the repository with -Repository <owner>/<name>.' }
+if (-not $AgentLogin -or -not $AgentId) {
+    throw 'Name your machine account with -AgentLogin <login> -AgentId <id>. The ID: gh api users/<login> --jq .id'
+}
 
 $parameters = @{
     Repository     = $Repository
+    AgentLogin     = $AgentLogin
+    AgentId        = $AgentId
     BaseImage      = $BaseImage
     RestoreCommand = $RestoreCommand
     HostOnlyPath   = $HostOnlyPath

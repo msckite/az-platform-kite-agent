@@ -23,7 +23,7 @@ check() {
 }
 
 gh_is_agent() {
-    [ "$(gh api user --jq .login 2>/dev/null)" = 'msckite-agent' ]
+    [ "$(gh api user --jq .login 2>/dev/null)" = '__AGENT_LOGIN__' ]
 }
 
 gh_has_one_login() {
@@ -97,7 +97,7 @@ warn_when_token_expires() {
     fi
 }
 
-check 'gh is signed in as msckite-agent' gh_is_agent
+check 'gh is signed in as __AGENT_LOGIN__' gh_is_agent
 check 'gh has exactly one login' gh_has_one_login
 check 'gh uses a fine-grained token' token_is_fine_grained
 check 'git authenticates with the same token' git_uses_agent_token

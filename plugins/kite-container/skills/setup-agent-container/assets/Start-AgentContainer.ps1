@@ -5,7 +5,7 @@ Starts the agent container of this repository and opens Claude Code in it.
 
 .DESCRIPTION
 Run this from your own terminal. On first use it asks you to sign in to gh inside the container with the token
-of msckite-agent. It opens Claude Code only when every isolation check passes.
+of __AGENT_LOGIN__. It opens Claude Code only when every isolation check passes.
 
 .PARAMETER Stop
 Stops the container. The volumes with the clone and the sign-ins are kept.
@@ -58,7 +58,7 @@ devcontainer exec @target gh auth status --hostname github.com *> $null
 if ($LASTEXITCODE) {
     Write-Host @'
 
-Sign the container in with the fine-grained token of msckite-agent:
+Sign the container in with the fine-grained token of __AGENT_LOGIN__:
 - choose "Paste an authentication token", never the web browser, which can sign in as you
 - answer No when gh asks to authenticate Git with your GitHub credentials
 

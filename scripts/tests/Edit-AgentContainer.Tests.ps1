@@ -12,6 +12,8 @@ BeforeAll {
         $null = New-Item -ItemType Directory -Path $path
         $parameters = @{
             Repository     = 'octo/hello'
+            AgentLogin     = 'octo-agent'
+            AgentId        = 42
             Features       = [ordered]@{ $cli = @{} }
             RestoreCommand = 'npm ci'
             HostOnlyPath   = 'config', '.env'

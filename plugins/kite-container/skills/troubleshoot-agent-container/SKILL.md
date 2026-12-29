@@ -28,6 +28,9 @@ Read `Start-AgentContainer.ps1`, `test-isolation.sh`, `clone.sh`, `post-create.s
 `.devcontainer/agent`. They decide what really ran: they can be older than this skill or changed by the repository. When a
 message below is not in them, or the output has one that is not below, go by the files.
 
+`<agent>` below is the login of the machine account, which is in the check `gh is signed in as <agent>` of
+`test-isolation.sh`.
+
 ## 3. Find the cause
 
 Start at the first error, because later ones often follow from it. All `FAIL` lines come from one run, so handle each.
@@ -52,11 +55,11 @@ The warning `kite-workflow was not updated` does not stop the start: the install
 
 | Line after `FAIL` | Likely causes | Fix |
 | ----------------- | ------------- | --- |
-| `gh is signed in as msckite-agent` | Signed in with the token of another account, or GitHub did not answer | Sign out, run the start script again and use the token of `msckite-agent` |
+| `gh is signed in as <agent>` | Signed in with the token of another account, or GitHub did not answer | Sign out, run the start script again and use the token of `<agent>` |
 | `gh has exactly one login` | A second account was added in the container | Sign out of each account and sign in once |
 | `gh uses a fine-grained token` | A classic token or a sign-in through the web browser | Sign out, revoke that token or authorization, and paste a fine-grained token |
 | `git authenticates with the same token` | The git credential settings in the container were changed, or `gh` is signed out | Run with `-Rebuild`, which sets them again |
-| `the account can write to` | No Write role, the token does not include the repository or has another resource owner, or its approval is pending | Give `msckite-agent` the Write role, or create the token as in the container README |
+| `the account can write to` | No Write role, the token does not include the repository or has another resource owner, or its approval is pending | Give `<agent>` the Write role, or create the token as in the container README |
 | `the account is no administrator of` | The account has the Admin role, through the repository, a team or the organization, or it owns the repository | Lower it to Write. For a repository that the account owns, the container can't be used: move it to an organization |
 | `the default branch requires a pull request` | No ruleset requires one. Classic branch protection does not count, because the account can't read it | Add a ruleset, see below |
 | `no VS Code or SSH forwarding variables` or `no VS Code forwarding sockets` | VS Code is or was attached to the container, or **Reopen in Container** was used | Close that VS Code window, run with `-Rebuild` and use a terminal only |

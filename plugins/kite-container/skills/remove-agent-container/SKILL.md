@@ -80,9 +80,12 @@ The last command frees disk space. When Docker says that the image is in use, le
 
 ## 5. List what to revoke
 
-- **The token**: signed in as `msckite-agent`, delete the fine-grained token for this repository under
+The login of the machine account is in the check `gh is signed in as <login>` of `test-isolation.sh`. Read it
+before the files are deleted.
+
+- **The token**: signed in as the machine account, delete the fine-grained token for this repository under
   <https://github.com/settings/personal-access-tokens>. Deleting the volume does not revoke it.
-- **The access**: under the settings of the repository, remove the role of `msckite-agent`. Access can also come from a
+- **The access**: under the settings of the repository, remove the role of the machine account. Access can also come from a
   team or the organization. Ask first whether the account still works on the repository in another way, and do not tell the
   user to remove it from the organization, which would affect other repositories.
 

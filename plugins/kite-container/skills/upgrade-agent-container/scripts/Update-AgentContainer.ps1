@@ -60,6 +60,15 @@ function Get-AgentContainerChoice {
     $test = Read-AgentFile (Join-Path $folder 'test-isolation.sh')
     $dockerfile = Read-AgentFile (Join-Path $folder 'Dockerfile')
     $clone = Read-AgentFile (Join-Path $folder 'clone.sh')
+    $create = Read-AgentFile (Join-Path $folder 'post-create.sh')
+
+    # The account is in two files. When they disagree, someone has to decide which one the agent gets
+    $login = Find-Choice $test '(?m)^[ \t]*\[ "\$\(gh api user --jq \.login 2>/dev/null\)" = ''([^''\n]+)'' \]$' 'agent login'
+    $email = '(?m)^git config --global user\.email ''(\d+\+[^''@\n]+)@users\.noreply\.github\.com''$'
+    $agentId, $emailLogin = (Find-Choice $create $email 'commit email') -split '\+', 2
+    if ($emailLogin -ne $login) {
+        throw "Can't read the agent account. test-isolation.sh has '$login' and post-create.sh has '$emailLogin'."
+    }
 
     $features = ($config | ConvertFrom-Json -AsHashtable).features
     if ($null -eq $features) { throw "Can't read the features in devcontainer.json." }
@@ -74,6 +83,8 @@ function Get-AgentContainerChoice {
     [pscustomobject]@{
         Version        = if ($version) { $version }
         Repository     = Find-Choice $test "(?m)^repository='([^'\n]+)'$" 'repository'
+        AgentLogin     = $login
+        AgentId        = [long]$agentId
         BaseImage      = Find-Choice $dockerfile '(?m)^FROM[ \t]+(.+?)[ \t]*$' 'base image'
         Features       = $features
         RestoreCommand = $restore
@@ -100,6 +111,11 @@ function Get-TemplateFile {
             Features       = [ordered]@{} + $Choice.Features
             RestoreCommand = $Choice.RestoreCommand
             HostOnlyPath   = $Choice.HostOnlyPath
+        }
+        # Versions before 0.6.0 have one fixed account and no parameters for it
+        $known = (Get-Command Get-AgentContainerFile).Parameters
+        foreach ($key in 'AgentLogin', 'AgentId') {
+            if ($known.ContainsKey($key)) { $parameters[$key] = $Choice.$key }
         }
         Get-AgentContainerFile @parameters
     }
@@ -211,6 +227,6 @@ if (-not $OutputFolder) { throw 'Name a folder outside the checkout with -Output
 $choice = Get-AgentContainerChoice -Path $Checkout
 $recorded = if ($choice.Version) { $choice.Version } else { 'not recorded' }
 Write-Host "Version of the checkout: $recorded"
-$choice | Format-List Repository, BaseImage, @{ n = 'Features'; e = { $_.Features.Keys -join ', ' } },
+$choice | Format-List Repository, AgentLogin, BaseImage, @{ n = 'Features'; e = { $_.Features.Keys -join ', ' } },
     RestoreCommand, HostOnlyPath | Out-String | Write-Host
 Update-AgentContainer -Path $Checkout -OutputFolder $OutputFolder -BasePlugin $BasePlugin

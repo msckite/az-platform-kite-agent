@@ -141,10 +141,10 @@ function Edit-AgentContainer {
         throw 'The GitHub CLI feature has to stay: the container does not work without it.'
     }
     # The generator refuses values that are not safe to put in the files
-    $null = Get-AgentContainerFile -Repository $new.Repository -BaseImage $new.BaseImage -Features ([ordered]@{} + $new.Features) -HostOnlyPath $new.HostOnlyPath
+    $null = Get-AgentContainerFile -Repository $new.Repository -AgentLogin $new.AgentLogin -AgentId $new.AgentId -BaseImage $new.BaseImage -Features ([ordered]@{} + $new.Features) -HostOnlyPath $new.HostOnlyPath
 
     $current = [ordered]@{}
-    foreach ($name in 'devcontainer.json', 'Dockerfile', 'clone.sh', 'test-isolation.sh') {
+    foreach ($name in 'devcontainer.json', 'Dockerfile', 'clone.sh', 'post-create.sh', 'test-isolation.sh') {
         $current[$name] = Read-AgentFile (Join-Path $root ".devcontainer/agent/$name")
     }
     $content = [ordered]@{} + $current
@@ -180,7 +180,7 @@ function Edit-AgentContainer {
         $change['test-isolation.sh'] = @(Get-ListChange 'host-only path' $old.HostOnlyPath $new.HostOnlyPath $note)
     }
 
-    # All four go to the output folder, so it can be read back and resolved by the dev container CLI
+    # All of them go to the output folder, so it can be read back and resolved by the dev container CLI
     $folder = Join-Path $output '.devcontainer/agent'
     $null = New-Item -ItemType Directory -Path $folder -Force
     $encoding = [Text.UTF8Encoding]::new($false)
@@ -253,6 +253,6 @@ if ($given.FeaturesFile) {
 }
 
 $choice = Get-AgentContainerChoice -Path $path
-$choice | Format-List Repository, BaseImage, @{ n = 'Features'; e = { $_.Features | ConvertTo-Json -Depth 20 } },
+$choice | Format-List Repository, AgentLogin, BaseImage, @{ n = 'Features'; e = { $_.Features | ConvertTo-Json -Depth 20 } },
     RestoreCommand, HostOnlyPath | Out-String | Write-Host
 Edit-AgentContainer @parameters

@@ -8,11 +8,11 @@ BeforeDiscovery {
     $start = Get-Content -LiteralPath (Join-Path $assets 'Start-AgentContainer.ps1') -Raw
     $test = Get-Content -LiteralPath (Join-Path $assets 'test-isolation.sh') -Raw
 
-    # A message with a variable in it is compared up to that variable, the first sentence only
+    # A message with a variable or placeholder in it is compared up to there, the first sentence only
     $script:errors = [regex]::Matches($start, "throw ['`"](?<text>[^'`"$]{2,}?)(\.|['`"])") |
         ForEach-Object { @{ Message = $_.Groups['text'].Value } }
     $script:checks = [regex]::Matches($test, "(?m)^check ['`"](?<text>[^'`"$]+)") |
-        ForEach-Object { @{ Message = $_.Groups['text'].Value.Trim() } }
+        ForEach-Object { @{ Message = ($_.Groups['text'].Value -split '__[A-Z_]+__')[0].Trim() } }
 }
 
 BeforeAll {

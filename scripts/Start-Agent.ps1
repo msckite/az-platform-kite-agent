@@ -1,11 +1,12 @@
 <#
 .SYNOPSIS
-    Starts Claude Code as the MSCKite Agent GitHub App instead of as a human.
+    Starts Claude Code as the GitHub App MSCKite App instead of as a human.
 
 .DESCRIPTION
     Gets a short-lived installation token (Get-AgentToken.ps1), sets it as GH_TOKEN for this process and the child process only,
     makes git use it, sets the bot as the git author, proves that the token is not a user token, and starts claude.
-    The script never falls back to a personal login: when no token can be created, it stops.
+    The script never falls back to a personal login: when no token can be created, it stops. It also stops
+    when the bot's ID can't be looked up.
     The previous environment is restored when claude exits.
 
     The token expires after one hour. Restart the script for a longer session.
@@ -33,7 +34,7 @@ param(
     [string]$ClientId = $env:KITE_AGENT_CLIENT_ID,
     [string]$Owner = 'msckite',
     [string]$Repository = 'az-platform-kite-agent',
-    [string]$BotLogin = 'msckite-agent[bot]',
+    [string]$BotLogin = 'msckite-app[bot]',
     [string]$ClaudePath = $env:KITE_AGENT_CLAUDE_PATH,
     [string[]]$ClaudeArguments = @()
 )
@@ -104,7 +105,11 @@ try {
     }
 
     $botId = gh api "users/$($BotLogin -replace '\[bot\]', '%5Bbot%5D')" --jq '.id' 2>$null
-    $email = if ($botId) { "$botId+$BotLogin@users.noreply.github.com" } else { "$BotLogin@users.noreply.github.com" }
+    # On an error gh writes the response to stdout, so check the exit code and the value before using it in the email.
+    if ($LASTEXITCODE -ne 0 -or "$botId" -notmatch '^\d+$') {
+        throw "The ID of '$BotLogin' could not be looked up. Check -BotLogin and your connection to GitHub. The agent does not start without a valid commit email."
+    }
+    $email = "$botId+$BotLogin@users.noreply.github.com"
     $env:GIT_AUTHOR_NAME = $env:GIT_COMMITTER_NAME = $BotLogin
     $env:GIT_AUTHOR_EMAIL = $env:GIT_COMMITTER_EMAIL = $email
 

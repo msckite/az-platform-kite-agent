@@ -19,14 +19,14 @@ carries a human's privileges.
 | Item | Value |
 | ---- | ----- |
 | Account type | GitHub App owned by the `msckite` organization, see [github-app-setup.md](./github-app-setup.md) |
-| Name | `MSCKite™ Agent` |
-| Login | `msckite-agent[bot]` (slug `msckite-agent`, see `https://github.com/apps/msckite-agent`) |
+| Name | `MSCKite™ App` |
+| Login | `msckite-app[bot]` (slug `msckite-app`, see `https://github.com/apps/msckite-app`) |
 | Avatar | Different from every human's avatar |
 | Role in repositories | Installed on selected repositories only, with the permissions in the setup guide |
 | Branches | Can only write to `agent/**`, enforced by [rulesets](./rulesets.md) |
 
-A GitHub App bot has no profile page, so hovering over `msckite-agent[bot]` shows "Failed to fetch hovercard content: 404". That
-is normal; the bot's page is [github.com/apps/msckite-agent](https://github.com/apps/msckite-agent).
+A GitHub App bot has no profile page, so hovering over `msckite-app[bot]` shows "Failed to fetch hovercard content: 404". That
+is normal; the bot's page is [github.com/apps/msckite-app](https://github.com/apps/msckite-app).
 
 ## What the agent may do
 

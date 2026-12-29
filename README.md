@@ -1,8 +1,16 @@
 <!-- omit from toc -->
 # Azure Platform Kite Agent - Plugins
 
+[![github-issues](https://img.shields.io/github/issues/msckite/az-platform-kite-agent?logo=github)](https://github.com/msckite/az-platform-kite-agent/issues)
+
+<br>
+
+<p><img src=".assets/msckite-logo-xsmall.png" alt="Logo" width="auto" height="120"></p>
+
 By **MSCKite™**  
 _Lighter Work. Higher Impact._
+
+<br>
 
 > [!IMPORTANT]
 > This repository is under construction and intended primarily for personal use.
@@ -50,4 +58,43 @@ The plugins come from the marketplace `msckite/az-platform-kite-agent`, which yo
 
 ## License
 
+Copyright (c) 2026 Martin Swinkels
+
+All Rights Reserved
+
 See [LICENSE.md](./LICENSE.md).
+
+<!-- omit from toc -->
+## Disclaimer
+
+This repository is provided "**as is**" and is subject to **limited support**. While reasonable efforts
+have been made to ensure its usefulness, there are **no warranties or guarantees** regarding accuracy,
+reliability, security, or ongoing maintenance. By using this code, you acknowledge and agree that you
+do so at your own risk. It is your responsibility to validate, test, and ensure suitability for your specific
+use case, particularly in production environments. We welcome community contributions and feedback to improve
+the project; however, official support will be limited.
+
+<!-- omit from toc -->
+## Liability
+
+Under no circumstances shall the authors, contributors, or affiliated organizations be held liable for
+any direct, indirect, incidental, or consequential damages arising from the use of this repository, including
+but not limited to loss of data, business interruption, or system failures.
+Use of this code implies acceptance of these terms.
+
+<!-- omit from toc -->
+## Trademarks
+
+This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft
+trademarks or logos is subject to and must follow
+[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/legal/intellectualproperty/trademarks/usage/general).
+Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft
+sponsorship. Any use of third-party trademarks or logos are subject to those third-party's policies.
+Claude and Claude Code are trademarks of Anthropic.
+
+<br>
+
+<p><img src=".assets/msckite-line-xsmall.png" alt="Logo" width="auto" height="auto"></p>
+
+**MSCKite™**  
+_Lighter Work. Higher Impact._

@@ -1,13 +1,12 @@
 {
   "name": "kite-container",
   "displayName": "MSCKite™ Agent Container",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Give a repository its own dev container for your own GitHub machine account and start a Claude Code session in it with one command",
   "author": {
     "name": "MSCKite™"
   },
   "homepage": "https://github.com/msckite/az-platform-kite-agent/tree/main/plugins/kite-container",
   "repository": "https://github.com/msckite/az-platform-kite-agent",
-  "license": "MIT",
   "keywords": ["devcontainer", "docker", "claude-code", "isolation", "human-in-the-loop"]
 }

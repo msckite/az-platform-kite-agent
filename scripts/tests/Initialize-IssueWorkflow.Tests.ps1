@@ -43,6 +43,30 @@ Describe 'Get-SetupPlan' {
         (Get-SetupPlan -State (Get-TestState) -WithProtection).Add.Path | Should -Contain '.github/workflows/human-approval.yaml'
     }
 
+    It 'adds the settings file with the machine accounts, only with the approval workflow' {
+        (Get-SetupPlan -State (Get-TestState)).Add.Path | Should -Not -Contain '.github/kite-workflow.json'
+        $plan = Get-SetupPlan -State (Get-TestState) -WithProtection -AgentLogin 'octo-agent, Other,OCTO-AGENT'
+        $content = ($plan.Add | Where-Object Path -EQ '.github/kite-workflow.json').Content
+        ($content | ConvertFrom-Json).agentLogins | Should -Be 'OCTO-AGENT', 'Other'
+        Test-Json -Json $content -SchemaFile ([IO.Path]::Combine($root, 'schemas', 'kite-workflow.schema.json')) | Should -BeTrue
+    }
+
+    It 'writes an empty list without a machine account' {
+        $plan = Get-SetupPlan -State (Get-TestState) -WithProtection
+        ($plan.Add | Where-Object Path -EQ '.github/kite-workflow.json').Content | Should -BeExactly "{`n  `"agentLogins`": []`n}`n"
+    }
+
+    It 'never changes an existing settings file' {
+        $plan = Get-SetupPlan -State (Get-TestState -Files '.github/kite-workflow.json') -WithProtection -AgentLogin 'octo-agent'
+        $plan.Add.Path | Should -Not -Contain '.github/kite-workflow.json'
+    }
+
+    It 'refuses <Login> as a login' -ForEach @(
+        @{ Login = '@octo' }, @{ Login = 'octo agent' }, @{ Login = 'octo"]' }, @{ Login = 'app[bot]' }, @{ Login = '-octo' }
+    ) {
+        { Get-SetupPlan -State (Get-TestState) -WithProtection -AgentLogin $Login } | Should -Throw '*Not a GitHub login*'
+    }
+
     It 'adds nothing next to <Existing>' -ForEach @(
         @{ Existing = '.github/workflows/issue-status-labels.yaml'; Path = '.github/workflows/issue-status-labels.yml' }
         @{ Existing = '.github/ISSUE_TEMPLATE/bug.md'; Path = '.github/ISSUE_TEMPLATE/01-agent-task.yml' }
@@ -71,8 +95,9 @@ Describe 'Get-SetupPlan' {
 
     It 'does not offer protection when <Case>' -ForEach @(
         @{ Case = 'the approval workflow is missing'; Files = @('README.md'); Change = @{} }
-        @{ Case = 'squash merging is off'; Files = @('.github/workflows/human-approval.yaml'); Change = @{ AllowsSquash = $false } }
-        @{ Case = 'the plan has no rulesets'; Files = @('.github/workflows/human-approval.yaml'); Change = @{ Rulesets = $null } }
+        @{ Case = 'squash merging is off'; Files = @('.github/workflows/human-approval.yaml', '.github/kite-workflow.json'); Change = @{ AllowsSquash = $false } }
+        @{ Case = 'the settings file is missing'; Files = @('.github/workflows/human-approval.yaml'); Change = @{} }
+        @{ Case = 'the plan has no rulesets'; Files = @('.github/workflows/human-approval.yaml', '.github/kite-workflow.json'); Change = @{ Rulesets = $null } }
     ) {
         $plan = Get-SetupPlan -State (Get-TestState -Files $Files -Change $Change) -WithProtection
         $plan.ProtectionBlocked | Should -Not -BeNullOrEmpty
@@ -80,7 +105,7 @@ Describe 'Get-SetupPlan' {
     }
 
     It 'offers only the missing ruleset' {
-        $plan = Get-SetupPlan -State (Get-TestState -Files '.github/workflows/human-approval.yaml' -Change @{ Rulesets = @('protect-default-branch') })
+        $plan = Get-SetupPlan -State (Get-TestState -Files '.github/workflows/human-approval.yaml', '.github/kite-workflow.json' -Change @{ Rulesets = @('protect-default-branch') })
         $plan.Rulesets | Should -Be 'protect-non-agent-branches'
         Get-AvailablePart $plan | Should -Contain 'Protection'
     }
@@ -149,6 +174,28 @@ Describe 'Invoke-IssueWorkflowSetup' {
         $text -ceq (Get-Asset 'issue-status-labels.yml') | Should -BeTrue
     }
 
+    It 'needs -WithProtection for -AgentLogin' {
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' -AgentLogin 'octo-agent' } | Should -Throw '*Nothing was changed*'
+        $calls.Count | Should -Be 0
+    }
+
+    It 'shows the machine accounts and binds the code to them' {
+        $text = Invoke-IssueWorkflowSetup -Repository 'o/r' -WithProtection -AgentLogin 'octo-agent'
+        $text | Should -Contain '  .github/kite-workflow.json: lists the machine accounts whose approval never counts: octo-agent'
+        $code = ($text -like '*Approval code for Files: *') -replace '.*: ' -join ''
+        { Invoke-IssueWorkflowSetup -Repository 'o/r' -WithProtection -AgentLogin 'other' -Part Files -ApprovalCode $code } | Should -Throw '*does not match*'
+        $calls.Count | Should -Be 0
+        Invoke-IssueWorkflowSetup -Repository 'o/r' -WithProtection -AgentLogin 'octo-agent' -Part Files -ApprovalCode $code | Should -Be 'Opened: https://example.com/1'
+        $commit.fileChanges.additions.path | Should -Contain '.github/kite-workflow.json'
+    }
+
+    It 'asks to check an existing settings file' {
+        $state.Files = '.github/kite-workflow.json'
+        $text = Invoke-IssueWorkflowSetup -Repository 'o/r' -WithProtection -AgentLogin 'octo-agent'
+        $text | Should -Contain '  .github/kite-workflow.json is not changed. Check that it lists: octo-agent'
+        $text | Select-Object -Last 1 | Should -Be 'Nothing was changed.'
+    }
+
     It 'starts an empty repository with a README' {
         $script:state = Get-TestState -Files @() -Change @{ Head = $null; DefaultBranch = $null }
         $result = Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Files -ApprovalCode (Get-PreviewCode Files)
@@ -170,13 +217,13 @@ Describe 'Invoke-IssueWorkflowSetup' {
     }
 
     It 'adds both rulesets' {
-        $state.Files = '.github/workflows/human-approval.yaml'
+        $state.Files = '.github/workflows/human-approval.yaml', '.github/kite-workflow.json'
         $null = Invoke-IssueWorkflowSetup -Repository 'o/r' -Part Protection -ApprovalCode (Get-PreviewCode Protection)
         $calls | Should -Be 'POST repos/o/r/rulesets', 'POST repos/o/r/rulesets'
     }
 
     It 'says when there is nothing to do' {
-        $script:state = Get-TestState -Files '.github/workflows/issue-status-labels.yml', '.github/workflows/human-approval.yaml', '.github/ISSUE_TEMPLATE/01-agent-task.yml', '.github/pull_request_template.md' -Change @{
+        $script:state = Get-TestState -Files '.github/workflows/issue-status-labels.yml', '.github/workflows/human-approval.yaml', '.github/ISSUE_TEMPLATE/01-agent-task.yml', '.github/pull_request_template.md', '.github/kite-workflow.json' -Change @{
             DeletesBranches = $true; Rulesets = 'protect-default-branch', 'protect-non-agent-branches'
         }
         Invoke-IssueWorkflowSetup -Repository 'o/r' | Select-Object -Last 1 | Should -Be 'Nothing to set up now.'

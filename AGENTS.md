@@ -96,6 +96,6 @@ comments contain the smoke test result (see [Progress comments](./docs/contribut
 
 - `.claude-plugin/marketplace.json` - the marketplace `msckite`, with one entry per plugin.
 - `plugins/<name>/` - one folder per plugin: manifest, README and skills.
-- `schemas/` - the schema of the label file.
+- `schemas/` - the schemas of the label file and of `.github/kite-workflow.json`.
 - `.github/` - issue forms, pull request template and workflows.
 - `docs/` - contributor and consumer documentation.

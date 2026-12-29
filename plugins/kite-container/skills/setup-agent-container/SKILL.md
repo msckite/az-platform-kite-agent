@@ -58,6 +58,23 @@ an account, invite it or change its role yourself.
 
 Pass the `login` and `id` of the first command as `-AgentLogin` and `-AgentId`.
 
+### The list of the approval workflow
+
+When the default branch has `.github/workflows/human-approval.yaml`, the approval of the account must not count. Read both files
+from the default branch, after `git fetch`:
+
+```bash
+git show origin/<default-branch>:.github/workflows/human-approval.yaml
+git show origin/<default-branch>:.github/kite-workflow.json
+```
+
+- The workflow does not mention `kite-workflow.json`: it keeps its own list. Tell the user to update the workflow, for example
+  as described for the skill `setup-issue-workflow` of the plugin `kite-workflow`, and until then to add the login to the
+  `agents` list in it.
+- The login is in `agentLogins`, in any case of letters: nothing to do.
+- The login or the whole file is missing: offer to add it to `.github/kite-workflow.json`, keeping the other entries. This has
+  its own approval, apart from the container files. After a yes, add it to the pull request of step 5. A human merges it.
+
 ## 3. Propose
 
 Propose the base image, the features, the restore commands and the host-only paths, each with its reason. The defaults are a
@@ -92,4 +109,4 @@ The user reviews and merges it. Never merge it yourself.
 ## 6. Hand over
 
 Tell the user what a human does next, as described in `.devcontainer/agent/README.md`: give the machine account the Write role,
-add it to the `agents` list of a `human-approval` workflow, create the fine-grained token, have it approved and run `./.devcontainer/agent/Start-AgentContainer.ps1` after the merge.
+list it in `agentLogins` of `.github/kite-workflow.json` when the repository has a `human-approval` workflow, create the fine-grained token, have it approved and run `./.devcontainer/agent/Start-AgentContainer.ps1` after the merge.

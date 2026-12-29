@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/msckite/az-platform-kite-agent/refs/heads/main/schemas/kite-workflow.schema.json",
+  "title": "Settings of the issue workflow (.github/kite-workflow.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["agentLogins"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "agentLogins": {
+      "description": "GitHub logins of the machine accounts that agents use. Their approval never counts. Empty when no agent uses a machine account.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"
+      }
+    }
+  }
+}

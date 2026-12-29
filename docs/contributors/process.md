@@ -124,7 +124,7 @@ rename it on GitHub first (`gh label edit "<old name>" --name "<new name>"`), so
 | [issue-status-labels.yml](../../.github/workflows/issue-status-labels.yml) | Issue status changed | Sets the matching `status:` label and removes the others. |
 | | Branch created with an issue number, such as `agent/1-process-docs` | Moves an open issue in Backlog or Todo to In progress. |
 | | Started by hand | Syncs the label of every issue. |
-| [human-approval.yaml](../../.github/workflows/human-approval.yaml) | Review submitted or dismissed | Sets the commit status `human-approval`: `success` only with an approval of a human with write access on the latest commit. Until then the merge is blocked. The ruleset requires it, see [rulesets.md](./rulesets.md). |
+| [human-approval.yaml](../../.github/workflows/human-approval.yaml) | Review submitted or dismissed | Sets the commit status `human-approval`: `success` only with an approval of a human with write access on the latest commit. The machine accounts in [kite-workflow.json](../../.github/kite-workflow.json) on the default branch don't count. Until then the merge is blocked. The ruleset requires it, see [rulesets.md](./rulesets.md). |
 
 In another repository, the skill `setup-issue-workflow` of the plugin [`kite-workflow`](../../plugins/kite-workflow/README.md) adds these
 workflows, the issue form and the pull request template after your approval.
@@ -144,8 +144,9 @@ request for an approved issue only when all of this is true:
 - No review requests changes, no review thread is unresolved, and nobody with write access asks for something that is not done.
   Comments of others are reported to a human and not acted on.
 - All checks finished and passed, and the pull request is not a draft.
-- The pull request changes nothing in `.github/workflows/`. A human merges those, because such a change can alter the
-  `human-approval` check itself.
+- The pull request changes nothing in `.github/workflows/` and not `.github/kite-workflow.json`. A human merges those, because
+  such a change can alter the `human-approval` check itself.
+- An approval of an account in `agentLogins` of `.github/kite-workflow.json` on the default branch never counts.
 
 It merges with `gh pr merge <number> --squash --match-head-commit <sha>`, never with `--admin` or `--auto`. A human who wants to
 merge later waits with the approval. The skill `work-on-issue` of [`kite-workflow`](../../plugins/kite-workflow/README.md) has

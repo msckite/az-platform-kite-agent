@@ -104,7 +104,7 @@ The agent may squash-merge its own pull request after a human approved it on Git
 For one pull request, ask Claude in the chat to merge it after your approval.
 
 The agent then merges only with an approval of a human on the latest commit, with all checks passed, no open review threads and
-nothing asked for in the review or the comments. Pull requests that change `.github/workflows/` stay with you. It watches for your
+nothing left that someone with write access asked for. Pull requests that change `.github/workflows/` stay with you. It watches for your
 review for up to an hour while the session is open; after that, tell it that you approved.
 
 **Approving then means merging.** If you want to merge later, approve later.

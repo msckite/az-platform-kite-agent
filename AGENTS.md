@@ -12,7 +12,8 @@ source of rules. `CLAUDE.md` and other tool adapters point here.
 
 ## Principles
 
-- **AI supports, humans decide.** Agents research, propose and execute. Humans decide what is merged: they approve every pull request.
+- **AI supports, humans decide.** Agents research, propose and execute. Humans decide what is merged: they approve every pull
+  request.
 - **The GitHub issue is the single source of truth** for status and decisions. Record every decision there.
 - **Least privilege.** Agents act under their own identity (a GitHub App), never with a human's privileges.
 - **Everything is in English**: issues, documentation, commit messages and agent output.
@@ -37,8 +38,8 @@ see [docs/contributors/process.md](./docs/contributors/process.md#issue-status).
 [github-labels.jsonc](./plugins/kite-workflow/skills/sync-labels/assets/github-labels.jsonc). While you wait for an answer from a
 human, ask the question in an issue comment and set the label `needs input :speech_balloon:`.
 
-After the merge, by the agent or reported by a human, the agent cleans up: fast-forward the default branch, delete the local branch, prune remote
-references, confirm the remote branch is gone, check that the issue status is Done and run the smoke test again on the default
+After the merge, by the agent or reported by a human, the agent cleans up: fast-forward the default branch, delete the local
+branch, prune remote references, confirm the remote branch is gone, check that the issue status is Done and run the smoke test again on the default
 branch (see [After a merge](./docs/contributors/process.md#after-a-merge)).
 
 The agent comments on the issue when work starts, when the pull request is in review and when the issue is done. The last two

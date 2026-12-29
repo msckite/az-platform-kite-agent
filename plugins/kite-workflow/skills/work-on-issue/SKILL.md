@@ -22,7 +22,7 @@ This skill uses `git` and the GitHub CLI (`gh`). If `gh auth status` fails, ask 
 | There is no issue yet | Use the skill `create-issue` first |
 | No branch for the issue is on GitHub | [1. Check the approval](#1-check-the-approval) |
 | A branch is on GitHub, no pull request | Check the approval, read the issue comments and the commits, then continue at step 3 |
-| The pull request is open | Handle the review comments, then repeat step 4 and push |
+| The pull request is open | Handle open review comments, then repeat step 4 and push. With nothing to handle, go to [step 6](#6-merge-after-the-approval) when merging is opted in |
 | The user says it was approved | [6. Merge after the approval](#6-merge-after-the-approval) |
 | The user says it was merged | [7. After the merge](#7-after-the-merge) |
 
@@ -154,13 +154,15 @@ Merge only when all of this is true:
 | ----- | -------- |
 | Approval | An `APPROVED` review with `commit_id` equal to `headRefOid`, by a human with write access: `user.type` is `User`, and it is not you, the author of the pull request or a machine account of an agent. Check the access with `gh api "repos/{owner}/{repo}/collaborators/<login>/permission" --jq .role_name` |
 | Requested changes | No reviewer whose latest review that approves or requests changes is `CHANGES_REQUESTED` |
-| Requests | No text of the approval, other review or comment asks for something that is not done yet |
+| Requests | Nobody with write access asks for something that is not done yet, in the approval, another review or a comment |
 | Threads | No unresolved review thread, and `hasNextPage` is `false` |
-| Checks | Every check finished and passed, and `mergeStateStatus` is `CLEAN` or `HAS_HOOKS` |
+| Checks | No check failed or is pending, and `mergeStateStatus` is `CLEAN` or `HAS_HOOKS`. Skipped checks are fine, and so is `no checks reported` |
 | Pull request | Open and not a draft |
 | Files | None in `.github/workflows/`. Such a change can alter the checks themselves, so a human merges it |
 
-- **Something is asked for**: handle it as review comments, repeat step 4, push and wait for a new approval.
+- **Someone with write access asks for something**: handle it as review comments, repeat step 4, push and wait for a new
+  approval. Ask the user first when it goes beyond the approved plan.
+- **Someone without write access comments**: tell the user, but don't act on it. It doesn't block the merge by itself.
 - **Checks are pending, or the state is `UNKNOWN` or `BLOCKED` right after the approval**: check again for a few minutes.
 - **Anything else is not met**: don't merge. Tell the user which check failed.
 

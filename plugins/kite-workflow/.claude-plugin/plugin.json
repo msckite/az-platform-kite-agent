@@ -1,13 +1,12 @@
 {
   "name": "kite-workflow",
   "displayName": "MSCKite™ Workflow",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Create GitHub issues with an agreed plan and work on them from approval to merged pull request, with progress and test evidence in the issue, and set up the issue workflow and the labels in a repository",
   "author": {
     "name": "MSCKite™"
   },
   "homepage": "https://github.com/msckite/az-platform-kite-agent/tree/main/plugins/kite-workflow",
   "repository": "https://github.com/msckite/az-platform-kite-agent",
-  "license": "MIT",
   "keywords": ["github", "issues", "labels", "pull-requests", "human-in-the-loop"]
 }

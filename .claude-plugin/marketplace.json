@@ -18,7 +18,7 @@
     {
       "name": "kite-container",
       "source": "./plugins/kite-container",
-      "description": "Give a repository its own dev container for the msckite-agent machine account and start a Claude Code session in it with one command"
+      "description": "Give a repository its own dev container for your own GitHub machine account and start a Claude Code session in it with one command"
     }
   ]
 }

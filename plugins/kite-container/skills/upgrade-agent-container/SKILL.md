@@ -51,6 +51,9 @@ pwsh -NoProfile -Command "& '<skill folder>/scripts/Update-AgentContainer.ps1' -
 Leave out `-BasePlugin` when no version is recorded. The script prints the choices it read. When it can't read one, it
 stops: show the user the file and ask. Do not guess.
 
+The upgrade keeps the machine account that the files have. Switching to another account is not part of an upgrade or a
+change.
+
 | Status | Meaning | Do |
 | ------ | ------- | -- |
 | `Same` | Nothing changes | Nothing |

@@ -1,8 +1,8 @@
 {
   "name": "kite-container",
   "displayName": "MSCKite™ Agent Container",
-  "version": "0.5.0",
-  "description": "Give a repository its own dev container for the msckite-agent machine account and start a Claude Code session in it with one command",
+  "version": "0.6.0",
+  "description": "Give a repository its own dev container for your own GitHub machine account and start a Claude Code session in it with one command",
   "author": {
     "name": "MSCKite™"
   },

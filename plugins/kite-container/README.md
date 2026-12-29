@@ -2,14 +2,14 @@
 
 [![kite-container version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmsckite%2Faz-platform-kite-agent%2Fmain%2Fplugins%2Fkite-container%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&prefix=v)](./.claude-plugin/plugin.json)
 
-`kite-container` is a Claude Code plugin that gives a repository its own dev container for the machine account
-`msckite-agent`, and one command to start a Claude Code session in it. The agent in the container works on a clone, with its
+`kite-container` is a Claude Code plugin that gives a repository its own dev container for your own GitHub
+machine account, and one command to start a Claude Code session in it. The agent in the container works on a clone, with its
 own sign-ins, and can't reach yours. **AI supports, humans decide:** you approve the files, create the token and merge the
 agent's pull requests.
 
-Only the machine account is supported, not the GitHub App. The repository has to belong to an organization that
-`msckite-agent` is a member of. A repository of a personal account does not work, also not one of `msckite-agent` itself.
-Each repository gets its own container and volumes.
+Only a machine account is supported, not the GitHub App. You create the account and control its tokens and access. The
+repository has to belong to an organization that the account is a member of. A repository of a personal account does not
+work, also not one of the machine account itself. Each repository gets its own container and volumes.
 
 ## Before you start
 
@@ -18,8 +18,8 @@ Each repository gets its own container and volumes.
 | [Docker Desktop](https://docs.docker.com/desktop/), on Windows with WSL 2 | To run the container. |
 | The dev container CLI: `npm install -g @devcontainers/cli` | To create the container. |
 | [PowerShell 7.2](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) or later, Git and the GitHub CLI | The skill and the start script use them. |
-| Administrator of the repository | To give `msckite-agent` the Write role and to protect the default branch. |
-| The `msckite-agent` account | To create a fine-grained token for the repository. |
+| Administrator of the repository | To give the machine account the Write role and to protect the default branch. |
+| A GitHub [machine account](./skills/setup-agent-container/assets/README.md#the-machine-account) that is a member of the organization | The agent signs in with its fine-grained token. |
 
 ## Install
 
@@ -44,14 +44,14 @@ Open your repository and ask Claude to set up an agent container, or type:
 
 | Step | Who | What happens |
 | ---- | --- | ------------ |
-| 1. Inspect | Agent | Looks at the tools, the dependencies and the local files of the repository. |
+| 1. Inspect | Agent | Looks at the tools, the dependencies and the local files of the repository, and checks your machine account. |
 | 2. Propose | Agent | Proposes the base image, the features and the restore commands. |
 | 3. Approve | You | You see every file and say whether it goes in a pull request. |
 | 4. Merge | You | You review and merge the pull request. |
-| 5. Prepare | You | You add `msckite-agent` to the repository and create its token. |
+| 5. Prepare | You | You give the machine account access to the repository and create its token. |
 | 6. Start | You | You run `./.devcontainer/agent/Start-AgentContainer.ps1`. |
 
-The added `.devcontainer/agent/README.md` explains the token permissions, stopping, rebuilding and the limits.
+The added `.devcontainer/agent/README.md` explains the account, the token permissions, stopping, rebuilding and the limits.
 
 ## What the start script does
 
@@ -113,7 +113,7 @@ container, or type:
 /kite-container:upgrade-agent-container
 ```
 
-The skill keeps the base image, features, restore commands and host-only paths of the repository, shows what changes and
+The skill keeps the machine account, base image, features, restore commands and host-only paths of the repository, shows what changes and
 opens a pull request after you approve. Files that record their version also keep your own changes. For files from
 version 0.1.0, which record none, the skill asks about every difference. After the merge, run the start script with
 `-Rebuild`.

@@ -7,7 +7,7 @@ BeforeAll {
     function Get-TestFile {
         param([string]$Name, [hashtable]$Change = @{})
 
-        $parameters = @{ Repository = 'Octo/Hello.World' }
+        $parameters = @{ Repository = 'Octo/Hello.World'; AgentLogin = 'octo-agent'; AgentId = 42 }
         foreach ($key in $Change.Keys) { $parameters[$key] = $Change[$key] }
         (Get-AgentContainerFile @parameters | Where-Object Path -EQ ".devcontainer/agent/$Name").Content
     }
@@ -15,9 +15,24 @@ BeforeAll {
 
 Describe 'Get-AgentContainerFile' {
     It 'fills in every placeholder' {
-        foreach ($file in Get-AgentContainerFile -Repository 'octo/hello') {
+        foreach ($file in Get-AgentContainerFile -Repository 'octo/hello' -AgentLogin 'octo-agent' -AgentId 42) {
             $file.Content | Should -Not -Match '__[A-Z_]+__' -Because $file.Path
         }
+    }
+
+    It 'uses the given machine account and no other' {
+        $files = Get-AgentContainerFile -Repository 'octo/hello' -AgentLogin 'octo-agent' -AgentId 42
+
+        $files.Content -join "`n" | Should -Not -Match 'msckite-agent'
+        Get-TestFile 'post-create.sh' | Should -Match ([regex]::Escape("'42+octo-agent@users.noreply.github.com'"))
+        Get-TestFile 'test-isolation.sh' | Should -Match ([regex]::Escape("= 'octo-agent' ]"))
+        Get-TestFile 'Start-AgentContainer.ps1' | Should -Match 'token of octo-agent'
+    }
+
+    It 'keeps the token name within 40 characters' {
+        $readme = Get-TestFile 'README.md' @{ Repository = "octo/$('a' * 60)" }
+
+        $readme | Should -Match "new\?name=kite-a{35}&target_name=octo&"
     }
 
     It 'writes a devcontainer.json that is valid JSON, with volumes of this repository only' {
@@ -48,10 +63,14 @@ Describe 'Get-AgentContainerFile' {
     }
 
     It 'has LF line endings only' {
-        Get-AgentContainerFile -Repository 'octo/hello' | ForEach-Object { $_.Content | Should -Not -Match "`r" }
+        Get-AgentContainerFile -Repository 'octo/hello' -AgentLogin 'octo-agent' -AgentId 42 | ForEach-Object { $_.Content | Should -Not -Match "`r" }
     }
 
     It 'rejects <Name>' -ForEach @(
+        @{ Name = 'a login with a quote'; Change = @{ AgentLogin = "a'b" } }
+        @{ Name = 'a login with a new line'; Change = @{ AgentLogin = "octo-agent`n" } }
+        @{ Name = 'the login of an App'; Change = @{ AgentLogin = 'octo[bot]' } }
+        @{ Name = 'no account ID'; Change = @{ AgentId = 0 } }
         @{ Name = 'a repository without owner'; Change = @{ Repository = 'hello' } }
         @{ Name = 'a repository with a quote'; Change = @{ Repository = "octo/a'b" } }
         @{ Name = 'the repository name ..'; Change = @{ Repository = 'octo/..' } }
@@ -67,7 +86,7 @@ Describe 'Add-AgentContainer' {
     BeforeEach {
         $script:target = Join-Path $TestDrive ([guid]::NewGuid())
         $null = New-Item -ItemType Directory -Path $target
-        $script:files = @(Get-AgentContainerFile -Repository 'octo/hello')
+        $script:files = @(Get-AgentContainerFile -Repository 'octo/hello' -AgentLogin 'octo-agent' -AgentId 42)
     }
 
     It 'writes the files and the LF rule' {

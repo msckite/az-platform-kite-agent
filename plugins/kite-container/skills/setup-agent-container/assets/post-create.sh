@@ -10,8 +10,8 @@ curl -fsSL https://claude.ai/install.sh | bash
 "$HOME/.local/bin/claude" plugin marketplace add msckite/az-platform-kite-agent
 "$HOME/.local/bin/claude" plugin install kite-workflow@msckite
 
-git config --global user.name 'msckite-agent'
-git config --global user.email '363101761+msckite-agent@users.noreply.github.com'
+git config --global user.name '__AGENT_LOGIN__'
+git config --global user.email '__AGENT_ID__+__AGENT_LOGIN__@users.noreply.github.com'
 
 # The empty value drops every inherited credential helper, so only the agent token is used for GitHub
 git config --global --replace-all credential.https://github.com.helper ''

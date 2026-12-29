@@ -1,6 +1,6 @@
 ---
 name: change-agent-container
-description: Changes choices of the agent container that a repository already has in .devcontainer/agent, by adding or removing features, restore commands and host-only paths or switching the base image, through a pull request after the user approves. Use when the user asks to add or remove a tool, feature, restore command or host-only path of an agent container, or to change its base image. Not for setting up a new one, for upgrading one to a newer plugin version, for new mounts, secrets or isolation checks, or for a dev container for people. Never start it as part of other work.
+description: Changes choices of the agent container that a repository already has in .devcontainer/agent, by adding or removing features, restore commands and host-only paths or switching the base image, through a pull request after the user approves. Use when the user asks to add or remove a tool, feature, restore command or host-only path of an agent container, or to change its base image. Not for setting up a new one, for upgrading one to a newer plugin version, for new mounts, secrets, isolation checks or another machine account, or for a dev container for people. Never start it as part of other work.
 ---
 
 # Change an agent container

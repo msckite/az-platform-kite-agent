@@ -25,7 +25,7 @@ only has the permissions you grant.
 ## Create the App
 
 1. Open **Organization settings** > **Developer settings** > **GitHub Apps** > **New GitHub App** for `msckite`.
-2. Name it, for example `MSCKite™ Agent`. GitHub derives the bot's login from the name as a URL-safe slug followed by `[bot]`.
+2. Name it, for example `MSCKite™ App`. GitHub derives the bot's login from the name as a URL-safe slug followed by `[bot]`.
    The slug is shown on the App's **Public page**; use that login in rulesets and documentation.
 3. Homepage URL: the repository URL.
 4. Disable **Webhook** (Active). The agent pulls, GitHub does not push events to it.
@@ -185,8 +185,8 @@ error is the expected result, not a fault. Prove the identity with endpoints an 
 ```shell
 gh api user                                   # expect: 403 Resource not accessible by integration
 gh api installation/repositories --jq '.repositories[].full_name'    # expect: only msckite/az-platform-kite-agent
-gh api 'users/msckite-agent%5Bbot%5D' --jq '{login, type}'           # expect: msckite-agent[bot], Bot
-git var GIT_AUTHOR_IDENT                      # expect: msckite-agent[bot] <...+msckite-agent[bot]@users.noreply.github.com>
+gh api 'users/msckite-app%5Bbot%5D' --jq '{login, type}'           # expect: msckite-app[bot], Bot
+git var GIT_AUTHOR_IDENT                      # expect: msckite-app[bot] <...+msckite-app[bot]@users.noreply.github.com>
 ```
 
 `installation/repositories` only works with an installation token. A personal token fails there, and one that lists more than
@@ -199,14 +199,14 @@ Push a commit that the bot authors, without changing your local branch, and chec
 ```shell
 git push origin "$(git commit-tree 'HEAD^{tree}' -p HEAD -m 'test: App identity'):refs/heads/agent/app-test"    # expect: accepted
 gh api repos/msckite/az-platform-kite-agent/commits/agent/app-test --jq '.author.login, .committer.login'
-                                              # expect: msckite-agent[bot] twice
+                                              # expect: msckite-app[bot] twice
 git push origin HEAD:main                     # expect: rejected, GH013 repository rule violations
 gh pr merge <throwaway-pr-number> --squash    # expect: rejected, base branch policy prohibits the merge; use a throwaway pull request
 git push origin --delete agent/app-test       # clean up
 ```
 
-`gh pr view --json author` shows a bot as `app/msckite-agent`. That is how GraphQL names an app; REST
-(`gh api repos/msckite/az-platform-kite-agent/pulls/<n> --jq .user.login`) shows `msckite-agent[bot]`.
+`gh pr view --json author` shows a bot as `app/msckite-app`. That is how GraphQL names an app; REST
+(`gh api repos/msckite/az-platform-kite-agent/pulls/<n> --jq .user.login`) shows `msckite-app[bot]`.
 
 If `.author.login` is empty, GitHub could not link the e-mail address to the bot: check that `Start-Agent.ps1` found the bot id
 (the address must start with `<id>+`).
